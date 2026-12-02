@@ -8,9 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { MenuSection, type MenuItem } from '@/components/ui/menu-section';
+import { PURCHASES_ENABLED } from '@/constants/feature-flags';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useCanRequestDeletion } from '@/features/account-deletion/api/use-account-deletion';
 import { DeletionPendingBanner } from '@/features/account-deletion/components/deletion-pending-banner';
+import { PremiumBadge } from '@/features/premium/components/premium-badge';
 import { SellerHeader } from '@/features/seller/components/seller-header';
 import { getShopSetupSteps } from '@/features/seller/components/shop-setup-card';
 import { SellerIcons } from '@/features/seller/constants/icons';
@@ -43,15 +45,18 @@ const SHOP_ITEMS: MenuItem[] = [
   },
 ];
 
+const PLAN_ITEM: MenuItem = {
+  key: 'plan',
+  icon: SellerIcons.crown,
+  title: 'Gói Người bán Cao cấp',
+  subtitle: 'Tự động hoá deal, báo cáo nâng cao, hỗ trợ ưu tiên',
+  onPress: () =>
+    router.navigate({ pathname: '/seller/plan', params: { from: '/seller/settings' } }),
+};
+
+// Mục gói chỉ hiện khi app được bán gói (Play Billing); bản hiện tại tắt, xem PURCHASES_ENABLED.
 const GROWTH_ITEMS: MenuItem[] = [
-  {
-    key: 'plan',
-    icon: SellerIcons.crown,
-    title: 'Gói Người bán Cao cấp',
-    subtitle: 'Tự động hoá deal, báo cáo nâng cao, hỗ trợ ưu tiên',
-    onPress: () =>
-      router.navigate({ pathname: '/seller/plan', params: { from: '/seller/settings' } }),
-  },
+  ...(PURCHASES_ENABLED ? [PLAN_ITEM] : []),
   {
     key: 'growth',
     icon: SellerIcons.megaphone,
@@ -199,13 +204,16 @@ function ShopCard() {
             {user.email}
           </AppText>
         ) : null}
-        {shop.isLoading || shop.profileMissing ? null : isSetupDone ? (
-          profile?.verified ? (
-            <Badge label="Đã xác minh" size="sm" tone="primarySoft" />
-          ) : null
-        ) : (
-          <Badge label="Hồ sơ quán còn thiếu" size="sm" tone="accent" />
-        )}
+        <View style={styles.badges}>
+          {shop.isLoading || shop.profileMissing ? null : isSetupDone ? (
+            profile?.verified ? (
+              <Badge label="Đã xác minh" size="sm" tone="primarySoft" />
+            ) : null
+          ) : (
+            <Badge label="Hồ sơ quán còn thiếu" size="sm" tone="accent" />
+          )}
+          <PremiumBadge audience="MERCHANT" enabled={Boolean(user)} />
+        </View>
       </View>
 
       <Icon name={SellerIcons.chevronRight} color={theme.textSecondary} size={18} />
@@ -228,6 +236,7 @@ const styles = StyleSheet.create({
   avatar: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: Radius.lg },
   initial: { alignItems: 'center', justifyContent: 'center' },
   shopCopy: { flex: 1, minWidth: 0, gap: Spacing.xs },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
   switchButton: {
     minHeight: 48,
     flexDirection: 'row',

@@ -8,6 +8,7 @@ import { EmptyCard } from '@/components/ui/empty-card';
 import { ErrorState } from '@/components/ui/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SlowLoadingHint } from '@/components/ui/slow-loading-hint';
+import { PURCHASES_ENABLED } from '@/constants/feature-flags';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import {
   useMerchantPerformance,
@@ -152,11 +153,14 @@ export function SellerReportScreen() {
             </>
           ) : null}
 
-          <AdvancedReportCard
-            onPressPlan={() =>
-              router.navigate({ pathname: '/seller/plan', params: { from: '/seller/reports' } })
-            }
-          />
+          {/* Khối giới thiệu gói Cao cấp: chỉ hiện khi app được bán gói (xem PURCHASES_ENABLED). */}
+          {PURCHASES_ENABLED ? (
+            <AdvancedReportCard
+              onPressPlan={() =>
+                router.navigate({ pathname: '/seller/plan', params: { from: '/seller/reports' } })
+              }
+            />
+          ) : null}
         </View>
       </ScrollView>
     </View>

@@ -7,10 +7,12 @@ import { AppearanceSection } from '@/components/settings/appearance-section';
 import { AppText } from '@/components/ui/app-text';
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { MenuSection, type MenuItem } from '@/components/ui/menu-section';
+import { PURCHASES_ENABLED } from '@/constants/feature-flags';
 import { Screen } from '@/components/ui/screen';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { DeletionPendingBanner } from '@/features/account-deletion/components/deletion-pending-banner';
 import { BuyerHeader } from '@/features/home/components/buyer-header';
+import { PremiumBadge } from '@/features/premium/components/premium-badge';
 import { getProfileErrorMessage } from '@/features/profile/api/profile';
 import { useAvatarUpload } from '@/features/profile/api/use-avatar';
 import { useProfile } from '@/features/profile/api/use-profile';
@@ -23,7 +25,7 @@ import { confirmSignOut } from '@/lib/confirm-sign-out';
 // href: mục mở sang route/tab khác khi bấm (vd. Đơn hàng của tôi → tab Đơn hàng).
 type ProfileItem = { icon: IconName; title: string; subtitle: string; href?: Href };
 
-// Thứ tự các nhóm trên màn: thông tin cá nhân → hoạt động mua sắm → gói dịch vụ → hỗ trợ.
+// Thứ tự các nhóm trên màn: thông tin cá nhân → hoạt động mua sắm → gói dịch vụ (nếu bán) → hỗ trợ.
 const ACCOUNT_ITEMS: ProfileItem[] = [
   {
     icon: ProfileIcons.profile,
@@ -38,14 +40,17 @@ const ACTIVITY_ITEMS: ProfileItem[] = [
   { icon: ProfileIcons.favorites, title: 'Món yêu thích', subtitle: '', href: '/favorites' },
 ];
 
-const BENEFIT_ITEMS: ProfileItem[] = [
-  {
-    icon: ProfileIcons.premium,
-    title: 'Gói Người mua Cao cấp',
-    subtitle: 'Lưu bộ lọc và nhận thông báo deal phù hợp',
-    href: { pathname: '/premium', params: { from: '/profile' } },
-  },
-];
+// Chỉ hiện khi app được bán gói (Play Billing); bản hiện tại tắt, xem PURCHASES_ENABLED.
+const BENEFIT_ITEMS: ProfileItem[] = PURCHASES_ENABLED
+  ? [
+      {
+        icon: ProfileIcons.premium,
+        title: 'Gói Người mua Cao cấp',
+        subtitle: 'Lưu bộ lọc và nhận thông báo deal phù hợp',
+        href: { pathname: '/premium', params: { from: '/profile' } },
+      },
+    ]
+  : [];
 
 const SUPPORT_ITEMS: ProfileItem[] = [
   {
@@ -137,6 +142,7 @@ export function ProfileScreen() {
               <AppText numberOfLines={1} tone="textSecondary" variant="bodySm">
                 {email}
               </AppText>
+              <PremiumBadge audience="BUYER" enabled={Boolean(user)} />
               {phoneNumber ? (
                 <AppText tone="textSecondary" variant="bodySm">
                   {phoneNumber}
@@ -178,7 +184,9 @@ export function ProfileScreen() {
       ) : null}
       <MenuSection items={toMenuItems(ACCOUNT_ITEMS)} title="TÀI KHOẢN" />
       <MenuSection items={toMenuItems(ACTIVITY_ITEMS)} title="HOẠT ĐỘNG CỦA BẠN" />
-      <MenuSection items={toMenuItems(BENEFIT_ITEMS)} title="QUYỀN LỢI CỦA BẠN" />
+      {BENEFIT_ITEMS.length > 0 ? (
+        <MenuSection items={toMenuItems(BENEFIT_ITEMS)} title="QUYỀN LỢI CỦA BẠN" />
+      ) : null}
       <AppearanceSection />
       <MenuSection items={toMenuItems(SUPPORT_ITEMS)} title="HỖ TRỢ" />
       <Pressable
