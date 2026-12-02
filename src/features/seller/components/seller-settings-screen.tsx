@@ -9,6 +9,8 @@ import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { MenuSection, type MenuItem } from '@/components/ui/menu-section';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useCanRequestDeletion } from '@/features/account-deletion/api/use-account-deletion';
+import { DeletionPendingBanner } from '@/features/account-deletion/components/deletion-pending-banner';
 import { SellerHeader } from '@/features/seller/components/seller-header';
 import { getShopSetupSteps } from '@/features/seller/components/shop-setup-card';
 import { SellerIcons } from '@/features/seller/constants/icons';
@@ -73,6 +75,13 @@ const ACCOUNT_ITEMS: MenuItem[] = [
     subtitle: 'Tiếng Việt',
     onPress: () => router.navigate('/seller/language'),
   },
+  {
+    key: 'delete-account',
+    icon: SellerIcons.deleteAccount,
+    title: 'Xóa tài khoản',
+    subtitle: 'Xóa tài khoản và dữ liệu, gỡ quán khỏi LootFast',
+    onPress: () => router.navigate('/account-deletion'),
+  },
 ];
 
 const SUPPORT_ITEMS: MenuItem[] = [
@@ -91,6 +100,11 @@ const SUPPORT_ITEMS: MenuItem[] = [
  */
 export function SellerSettingsScreen() {
   const theme = useTheme();
+  // Tài khoản vừa là người bán vừa có quyền quản trị không tự xóa được (backend trả 403).
+  const canRequestDeletion = useCanRequestDeletion();
+  const accountItems = canRequestDeletion
+    ? ACCOUNT_ITEMS
+    : ACCOUNT_ITEMS.filter((item) => item.key !== 'delete-account');
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -98,11 +112,12 @@ export function SellerSettingsScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.body}>
+          <DeletionPendingBanner />
           <ShopCard />
 
           <MenuSection items={SHOP_ITEMS} title="CỬA HÀNG" />
           <MenuSection items={GROWTH_ITEMS} title="PHÁT TRIỂN" />
-          <MenuSection items={ACCOUNT_ITEMS} title="TÀI KHOẢN" />
+          <MenuSection items={accountItems} title="TÀI KHOẢN" />
           <AppearanceSection />
           <MenuSection items={SUPPORT_ITEMS} title="HỖ TRỢ" />
 

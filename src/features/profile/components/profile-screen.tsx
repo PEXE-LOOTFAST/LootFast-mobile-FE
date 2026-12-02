@@ -9,6 +9,7 @@ import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { MenuSection, type MenuItem } from '@/components/ui/menu-section';
 import { Screen } from '@/components/ui/screen';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { DeletionPendingBanner } from '@/features/account-deletion/components/deletion-pending-banner';
 import { BuyerHeader } from '@/features/home/components/buyer-header';
 import { getProfileErrorMessage } from '@/features/profile/api/profile';
 import { useAvatarUpload } from '@/features/profile/api/use-avatar';
@@ -88,6 +89,7 @@ export function ProfileScreen() {
       gap="md"
       header={<BuyerHeader subtitle="Hồ sơ, đơn hàng, giao diện và hỗ trợ" title="Tài khoản" />}
     >
+      <DeletionPendingBanner />
       <View
         style={[
           styles.accountCard,
