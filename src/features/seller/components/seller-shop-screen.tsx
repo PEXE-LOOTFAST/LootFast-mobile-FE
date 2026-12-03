@@ -51,12 +51,7 @@ export function SellerShopScreen() {
       title: 'Báo cáo',
       onPress: () => router.navigate('/seller/reports'),
     },
-    {
-      key: 'growth',
-      icon: SellerIcons.megaphone,
-      title: 'Chương trình tăng trưởng',
-      onPress: () => router.navigate('/seller/growth'),
-    },
+    // "Chương trình tăng trưởng" tạm ẩn: backend chưa có API chiến dịch, màn chỉ có trạng thái rỗng.
     {
       key: 'settings',
       icon: SellerIcons.settings,

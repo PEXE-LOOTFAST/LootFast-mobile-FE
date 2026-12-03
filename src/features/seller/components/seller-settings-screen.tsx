@@ -36,13 +36,8 @@ const SHOP_ITEMS: MenuItem[] = [
     subtitle: 'Nơi nhận tiền bán deal của quán',
     onPress: () => router.navigate('/seller/bank-account'),
   },
-  {
-    key: 'notifications',
-    icon: SellerIcons.bell,
-    title: 'Thông báo cửa hàng',
-    subtitle: 'Đơn hàng mới và cảnh báo vận hành deal',
-    onPress: () => router.navigate('/seller/notification-settings'),
-  },
+  // "Thông báo cửa hàng" tạm ẩn: công tắc chỉ nằm trong bộ nhớ, chưa có API lưu và chưa nơi nào
+  // đọc nên bật/tắt không có tác dụng. Màn /seller/notification-settings vẫn giữ để nối API sau.
 ];
 
 const PLAN_ITEM: MenuItem = {
@@ -55,16 +50,8 @@ const PLAN_ITEM: MenuItem = {
 };
 
 // Mục gói chỉ hiện khi app được bán gói (Play Billing); bản hiện tại tắt, xem PURCHASES_ENABLED.
-const GROWTH_ITEMS: MenuItem[] = [
-  ...(PURCHASES_ENABLED ? [PLAN_ITEM] : []),
-  {
-    key: 'growth',
-    icon: SellerIcons.megaphone,
-    title: 'Chương trình tăng trưởng',
-    subtitle: 'Chương trình có điều kiện cho deal cuối ngày',
-    onPress: () => router.navigate('/seller/growth'),
-  },
-];
+// "Chương trình tăng trưởng" tạm ẩn: backend chưa có API chiến dịch, màn chỉ có trạng thái rỗng.
+const GROWTH_ITEMS: MenuItem[] = PURCHASES_ENABLED ? [PLAN_ITEM] : [];
 
 const ACCOUNT_ITEMS: MenuItem[] = [
   {
@@ -73,13 +60,7 @@ const ACCOUNT_ITEMS: MenuItem[] = [
     title: 'Mật khẩu',
     onPress: () => router.navigate('/seller/change-password'),
   },
-  {
-    key: 'language',
-    icon: SellerIcons.language,
-    title: 'Ngôn ngữ',
-    subtitle: 'Tiếng Việt',
-    onPress: () => router.navigate('/seller/language'),
-  },
+  // "Ngôn ngữ" tạm ẩn: app mới có tiếng Việt nên màn chọn ngôn ngữ không có gì để chọn.
   {
     key: 'delete-account',
     icon: SellerIcons.deleteAccount,
@@ -121,7 +102,7 @@ export function SellerSettingsScreen() {
           <ShopCard />
 
           <MenuSection items={SHOP_ITEMS} title="CỬA HÀNG" />
-          <MenuSection items={GROWTH_ITEMS} title="PHÁT TRIỂN" />
+          {GROWTH_ITEMS.length > 0 ? <MenuSection items={GROWTH_ITEMS} title="PHÁT TRIỂN" /> : null}
           <MenuSection items={accountItems} title="TÀI KHOẢN" />
           <AppearanceSection />
           <MenuSection items={SUPPORT_ITEMS} title="HỖ TRỢ" />
