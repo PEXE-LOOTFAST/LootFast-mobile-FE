@@ -8,7 +8,8 @@ export { toBackendPhone } from '@/lib/phone';
  * số ở đây để biết ai đã đồng ý với bản nào.
  */
 export const TERMS_VERSION = '1.0';
-export const PRIVACY_POLICY_VERSION = '1.0';
+// 1.1: chính sách trong app thành bản tóm tắt + liên kết bản đầy đủ trên web, xóa tài khoản trong app.
+export const PRIVACY_POLICY_VERSION = '1.1';
 
 export type SignupPayload = {
   firstName: string;

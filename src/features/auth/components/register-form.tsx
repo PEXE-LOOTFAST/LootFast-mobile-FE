@@ -14,6 +14,7 @@ import { FormSection } from '@/features/auth/components/form-section';
 import { AuthIcons } from '@/features/auth/constants/icons';
 import type { RegisterValues } from '@/features/auth/types';
 import { validateRegister } from '@/features/auth/validation';
+import { LEGAL_URLS, openLegalPage } from '@/features/support/open-legal-page';
 import { PrivacyPolicyModal } from '@/features/support/components/privacy-policy-modal';
 import { useForm } from '@/hooks/use-form';
 import { useTheme } from '@/hooks/use-theme';
@@ -132,7 +133,14 @@ export function RegisterForm({ onRegistered }: RegisterFormProps) {
 
       <Text style={[styles.terms, { color: theme.textSecondary }]}>
         Bằng việc đăng ký, bạn đồng ý với{' '}
-        <Text style={[styles.link, { color: theme.primary }]}>Điều khoản sử dụng</Text> và{' '}
+        <Text
+          accessibilityRole="link"
+          onPress={() => void openLegalPage(LEGAL_URLS.terms)}
+          style={[styles.link, { color: theme.primary }]}
+        >
+          Điều khoản sử dụng
+        </Text>{' '}
+        và{' '}
         <Text
           accessibilityRole="link"
           onPress={() => setIsPolicyOpen(true)}

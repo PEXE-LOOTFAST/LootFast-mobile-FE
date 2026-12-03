@@ -27,6 +27,7 @@ import {
   ACCOUNT_DELETION_SUBJECT,
   SUPPORT_EMAIL,
 } from '@/features/support/constants/privacy-policy';
+import { LEGAL_URLS, openLegalPage } from '@/features/support/open-legal-page';
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { useTheme } from '@/hooks/use-theme';
 import { requireAuth } from '@/lib/auth-session';
@@ -92,6 +93,18 @@ export function AccountDeletionScreen() {
           Chúng tôi cần biết đúng tài khoản cần xóa, nên hãy đăng nhập trước rồi gửi yêu cầu.
         </AppText>
         <BrandButton onPress={() => requireAuth()}>Đăng nhập</BrandButton>
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={Spacing.sm}
+          onPress={() => void openLegalPage(LEGAL_URLS.deleteAccount)}
+        >
+          <AppText align="center" tone="textSecondary" variant="bodySm">
+            Không đăng nhập được? Gửi yêu cầu tại{' '}
+            <AppText tone="primary" variant="bodySm" weight="bold">
+              lootfast.id.vn/delete-account
+            </AppText>
+          </AppText>
+        </Pressable>
       </Card>
     );
   } else if (!canRequest) {
