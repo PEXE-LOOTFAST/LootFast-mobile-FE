@@ -59,6 +59,19 @@ export function toDealImageErrorMessage(error: unknown): string {
   return toMessage(error, DEAL_IMAGE_MESSAGES, 'Gỡ ảnh không thành công. Vui lòng thử lại.');
 }
 
+const REVIEW_REPORT_MESSAGES: Record<string, string> = {
+  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  ACCESS_DENIED: 'Tài khoản này không có quyền kiểm duyệt đánh giá.',
+  REVIEW_NOT_FOUND: 'Đánh giá không còn tồn tại. Danh sách đã được tải lại.',
+  VALIDATION_FAILED: 'Yêu cầu không hợp lệ. Tải lại danh sách rồi thử lại.',
+  RESOURCE_BUSY: 'Đánh giá đang được xử lý. Thử lại sau giây lát.',
+};
+
+/** Lỗi khi tải hoặc xử lý báo cáo đánh giá. */
+export function toReviewReportAdminErrorMessage(error: unknown): string {
+  return toMessage(error, REVIEW_REPORT_MESSAGES, 'Thao tác không thành công. Vui lòng thử lại.');
+}
+
 /** Lỗi khi đăng nhập ở cổng quản trị. */
 export function toAdminSigninErrorMessage(error: unknown): string {
   return toMessage(error, SIGNIN_MESSAGES, 'Đăng nhập không thành công. Vui lòng thử lại.');
