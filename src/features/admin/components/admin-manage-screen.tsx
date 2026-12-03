@@ -19,6 +19,7 @@ import {
   type AdminUserDto,
 } from '@/features/admin/api/admin-users';
 import { AccountDetailDialog } from '@/features/admin/components/account-detail-dialog';
+import { DeletionQueueCard } from '@/features/admin/components/account-deletions-screen';
 import { AdminHeader } from '@/features/admin/components/admin-header';
 import { AdminSearchBar } from '@/features/admin/components/admin-search-bar';
 import { ManagedAccountRow } from '@/features/admin/components/managed-account-row';
@@ -96,6 +97,8 @@ export function AdminManageScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
+          <DeletionQueueCard />
+
           <AdminSearchBar
             onChange={setSearch}
             placeholder="Tìm theo tên, email hoặc số điện thoại"

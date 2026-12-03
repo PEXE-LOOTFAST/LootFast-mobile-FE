@@ -72,6 +72,26 @@ export function toReviewReportAdminErrorMessage(error: unknown): string {
   return toMessage(error, REVIEW_REPORT_MESSAGES, 'Thao tác không thành công. Vui lòng thử lại.');
 }
 
+const ACCOUNT_DELETION_MESSAGES: Record<string, string> = {
+  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  ACCESS_DENIED: 'Tài khoản này không có quyền duyệt yêu cầu xóa.',
+  ACCOUNT_DELETION_NOT_FOUND: 'Không tìm thấy yêu cầu này. Hãy tải lại danh sách.',
+  ACCOUNT_DELETION_NOT_PENDING: 'Yêu cầu đã được xử lý (có thể bởi quản trị viên khác).',
+  DELETION_BLOCKED:
+    'Tài khoản còn việc chưa xong nên chưa xóa được. Xử lý các mục trong "Chưa thể xóa" rồi duyệt lại.',
+  VALIDATION_FAILED: 'Lý do từ chối là bắt buộc, tối đa 500 ký tự.',
+  RESOURCE_BUSY: 'Tài khoản đang được xử lý. Thử lại sau giây lát.',
+};
+
+/** Lỗi khi tải, duyệt hoặc từ chối yêu cầu xóa tài khoản. */
+export function toAccountDeletionAdminErrorMessage(error: unknown): string {
+  return toMessage(
+    error,
+    ACCOUNT_DELETION_MESSAGES,
+    'Thao tác không thành công. Vui lòng thử lại.',
+  );
+}
+
 /** Lỗi khi đăng nhập ở cổng quản trị. */
 export function toAdminSigninErrorMessage(error: unknown): string {
   return toMessage(error, SIGNIN_MESSAGES, 'Đăng nhập không thành công. Vui lòng thử lại.');
