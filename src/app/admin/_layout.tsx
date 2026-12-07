@@ -24,11 +24,12 @@ export default function AdminLayout() {
   return (
     <Tabs
       // Admin mở Tổng quan; nhân viên không xem được báo cáo nên mở thẳng hàng việc.
-      initialRouteName={home === '/admin/overview' ? 'overview' : 'index'}
+      initialRouteName={home === '/admin/overview' ? 'overview' : 'tickets'}
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <AdminTabBar {...props} />}
     >
       <Tabs.Screen name="overview" options={{ title: 'Tổng quan' }} />
+      <Tabs.Screen name="tickets" options={{ title: 'Hỗ trợ' }} />
       <Tabs.Screen name="index" options={{ title: 'Duyệt quán' }} />
       <Tabs.Screen name="moderation" options={{ title: 'Kiểm duyệt' }} />
       <Tabs.Screen

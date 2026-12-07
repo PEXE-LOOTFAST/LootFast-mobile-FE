@@ -71,6 +71,7 @@ export function isBackOfficeRole(roles: readonly string[]): boolean {
 export function backOfficeHome(roles: readonly string[]) {
   const permissions = permissionsOf(roles);
   if (permissions.has('SYSTEM_REPORT_VIEW')) return '/admin/overview' as const;
+  if (permissions.has('SUPPORT_TICKET_HANDLE')) return '/admin/tickets' as const;
 
   return '/admin' as const;
 }

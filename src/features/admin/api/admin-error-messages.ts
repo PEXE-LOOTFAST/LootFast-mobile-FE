@@ -92,6 +92,22 @@ export function toAccountDeletionAdminErrorMessage(error: unknown): string {
   );
 }
 
+const TICKET_MESSAGES: Record<string, string> = {
+  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  ACCESS_DENIED: 'Tài khoản này không có quyền xử lý ticket.',
+  TICKET_NOT_FOUND: 'Ticket không còn trong hàng đợi của bạn (có thể đã chuyển cho admin).',
+  TICKET_HELD_BY_OTHER: 'Ticket đang do người khác xử lý. Danh sách đã được tải lại.',
+  INVALID_TICKET_TRANSITION: 'Ticket đã đổi trạng thái. Tải lại rồi thử lại.',
+  VALIDATION_FAILED: 'Nội dung chưa hợp lệ: lý do hoặc ghi chú là bắt buộc.',
+  ACCOUNT_LOCKED: 'Tài khoản của bạn đã bị vô hiệu hóa.',
+  RESOURCE_BUSY: 'Ticket đang được xử lý. Thử lại sau giây lát.',
+};
+
+/** Lỗi khi tải hoặc nhận, chuyển, trả, đóng ticket hỗ trợ. */
+export function toTicketErrorMessage(error: unknown): string {
+  return toMessage(error, TICKET_MESSAGES, 'Thao tác không thành công. Vui lòng thử lại.');
+}
+
 /** Lỗi khi đăng nhập ở cổng quản trị. */
 export function toAdminSigninErrorMessage(error: unknown): string {
   return toMessage(error, SIGNIN_MESSAGES, 'Đăng nhập không thành công. Vui lòng thử lại.');

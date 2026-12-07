@@ -9,6 +9,7 @@ type Can = (permission: Permission) => boolean;
  */
 export const ADMIN_TAB_ACCESS: Record<string, (can: Can) => boolean> = {
   overview: (can) => can('SYSTEM_REPORT_VIEW'),
+  tickets: (can) => can('SUPPORT_TICKET_HANDLE'),
   index: (can) => can('MERCHANT_APPLICATION_REVIEW'),
   moderation: (can) => can('REVIEW_MODERATE') || can('DEAL_IMAGE_MODERATE'),
   manage: (can) => can('ACCOUNT_MANAGE'),
