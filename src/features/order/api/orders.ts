@@ -1,3 +1,4 @@
+import { DELETION_PENDING_MESSAGE } from '@/features/account-deletion/api/account-deletion';
 import { ApiException, apiRequest } from '@/lib/api-client';
 import { createIdempotencyKey } from '@/lib/idempotency';
 
@@ -101,6 +102,7 @@ const MESSAGES: Record<string, string> = {
   // Huỷ đơn đã báo chuyển khoản hoặc đã được xác nhận thanh toán.
   PAYMENT_STATE_CONFLICT:
     'Đơn đã chuyển khoản nên không tự huỷ được. Hãy liên hệ quán nếu cần huỷ.',
+  ACCOUNT_DELETION_PENDING: DELETION_PENDING_MESSAGE,
 };
 
 export function toOrderErrorMessage(error: unknown): string {

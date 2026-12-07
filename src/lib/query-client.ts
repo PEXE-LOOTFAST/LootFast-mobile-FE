@@ -1,5 +1,10 @@
-import { focusManager, QueryClient } from '@tanstack/react-query';
+import { focusManager, MutationCache, QueryClient } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
+
+import { ApiException } from '@/lib/api-client';
+
+/** Yêu cầu xóa tài khoản của chính người dùng (GET /me/account-deletion-request). */
+export const ACCOUNT_DELETION_QUERY_KEY = ['account-deletion'] as const;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -10,6 +15,15 @@ export const queryClient = new QueryClient({
       retry: 1,
     },
   },
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      // Backend chặn đặt đơn và đăng deal khi tài khoản đang chờ xóa. Gặp lỗi này ở bất kỳ màn nào
+      // thì đọc lại yêu cầu xóa, để banner "đang chờ xóa" và màn chặn đăng deal hiện ra ngay.
+      if (error instanceof ApiException && error.code === 'ACCOUNT_DELETION_PENDING') {
+        void queryClient.invalidateQueries({ queryKey: ACCOUNT_DELETION_QUERY_KEY });
+      }
+    },
+  }),
 });
 
 // Trên web React Query tự biết tab được mở lại; trên máy thì phải báo theo AppState. Nhờ vậy quay lại

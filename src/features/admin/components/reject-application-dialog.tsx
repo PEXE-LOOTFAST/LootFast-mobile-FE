@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Backend giới hạn lý do từ chối 500 ký tự (RejectMerchantApplicationRequest). */
-const MAX_REASON_LENGTH = 500;
+const DEFAULT_MAX_LENGTH = 500;
 
 type RejectApplicationDialogProps = {
   /** Tên hồ sơ đang bị từ chối; null là hộp thoại đang đóng. */
@@ -22,6 +22,10 @@ type RejectApplicationDialogProps = {
   message?: string;
   confirmLabel?: string;
   placeholder?: string;
+  /** Giới hạn ký tự của API đang gọi; mặc định 500. */
+  maxLength?: number;
+  /** Lựa chọn thêm đặt trên ô lý do (vd. kết quả khi đóng ticket). */
+  extra?: ReactNode;
 };
 
 /**
@@ -40,6 +44,8 @@ export function RejectApplicationDialog({
   message = 'Người đăng ký sẽ nhận được lý do này, hãy ghi rõ để họ biết cần bổ sung gì.',
   confirmLabel = 'Từ chối',
   placeholder = 'Vd. Ảnh giấy phép kinh doanh bị mờ, không đọc được số.',
+  maxLength = DEFAULT_MAX_LENGTH,
+  extra,
 }: RejectApplicationDialogProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -80,10 +86,12 @@ export function RejectApplicationDialog({
           </Text>
           <Text style={[styles.message, { color: theme.textSecondary }]}>{message}</Text>
 
+          {extra}
+
           <TextField
             autoFocus
             label={applicationTitle ?? ''}
-            maxLength={MAX_REASON_LENGTH}
+            maxLength={maxLength}
             multiline
             numberOfLines={3}
             onChangeText={setReason}
@@ -92,7 +100,7 @@ export function RejectApplicationDialog({
             value={reason}
           />
           <Text style={[styles.counter, { color: theme.textSecondary }]}>
-            {trimmed.length}/{MAX_REASON_LENGTH}
+            {trimmed.length}/{maxLength}
           </Text>
 
           <View style={styles.actions}>

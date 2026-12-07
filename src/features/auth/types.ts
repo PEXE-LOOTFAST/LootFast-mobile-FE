@@ -27,6 +27,12 @@ export type ForgotPasswordValues = {
   email: string;
 };
 
+export type ChangePasswordValues = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+
 export type ResetPasswordValues = {
   otp: string;
   newPassword: string;

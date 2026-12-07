@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { ApiPendingCard } from '@/components/ui/api-pending-card';
+import { AppText } from '@/components/ui/app-text';
 import { InlineAlert } from '@/components/ui/inline-alert';
 import { TextField } from '@/components/ui/text-field';
+import { Spacing } from '@/constants/theme';
 import { SellerFormCard } from '@/features/seller/components/seller-form-card';
 import { SellerPageScaffold } from '@/features/seller/components/seller-page-scaffold';
 import { useMerchantCurrentUser } from '@/features/seller/hooks/use-merchant-shop';
@@ -14,8 +15,9 @@ import { toDisplayPhone } from '@/lib/phone';
 const goToSettings = () => router.navigate('/seller/settings');
 
 /**
- * Thông tin chủ quán đọc từ `GET /users/me`. Backend chưa có endpoint sửa họ tên, email hay
- * số điện thoại (chỉ có `PUT /users/me/avatar`), nên các ô để xem chứ chưa sửa được.
+ * Thông tin chủ quán đọc từ `GET /users/me`, chỉ để xem. Họ tên và số điện thoại sửa ở Hồ sơ tài
+ * khoản (`PUT /users/me/profile`, dùng chung một tài khoản), nên màn này dẫn sang đó thay vì báo
+ * "sắp ra mắt".
  */
 export function SellerOwnerInfoScreen() {
   const theme = useTheme();
@@ -70,7 +72,18 @@ export function SellerOwnerInfoScreen() {
         />
       </SellerFormCard>
 
-      <ApiPendingCard feature="Sửa thông tin chủ quán" />
+      <Pressable
+        accessibilityRole="link"
+        hitSlop={Spacing.sm}
+        onPress={() => router.navigate('/profile-info')}
+      >
+        <AppText align="center" tone="textSecondary" variant="bodySm">
+          Muốn đổi họ tên hay số điện thoại?{' '}
+          <AppText tone="primary" variant="bodySm" weight="bold">
+            Sửa trong Hồ sơ tài khoản
+          </AppText>
+        </AppText>
+      </Pressable>
     </SellerOwnerInfoScaffold>
   );
 }
@@ -79,7 +92,7 @@ function SellerOwnerInfoScaffold({ children }: { children: ReactNode }) {
   return (
     <SellerPageScaffold
       onPressBack={goToSettings}
-      subtitle="Cập nhật thông tin hồ sơ và liên hệ của bạn"
+      subtitle="Họ tên, email và số điện thoại của bạn"
       title="Thông tin & Liên hệ"
     >
       {children}
