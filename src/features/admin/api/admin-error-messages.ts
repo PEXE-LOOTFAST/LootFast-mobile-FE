@@ -27,6 +27,9 @@ const SIGNIN_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: 'Email hoặc mật khẩu không đúng.',
   ACCOUNT_NOT_VERIFIED: 'Tài khoản chưa xác thực email.',
   ACCESS_DENIED: 'Tài khoản này không có quyền quản trị.',
+  ACCOUNT_LOCKED: 'Tài khoản đã bị vô hiệu hóa. Liên hệ quản trị viên.',
+  TEMPORARY_PASSWORD_EXPIRED:
+    'Mật khẩu tạm đã quá 72 giờ. Nhờ quản trị viên gửi lại mật khẩu tạm mới.',
 };
 
 // Không phải lỗi từ backend: mất mạng, sai EXPO_PUBLIC_API_URL, server chưa chạy...

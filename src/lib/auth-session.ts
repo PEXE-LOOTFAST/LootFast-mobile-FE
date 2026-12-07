@@ -1,4 +1,9 @@
-import { apiRequest, refreshSession, registerSessionExpiredHandler } from '@/lib/api-client';
+import {
+  apiRequest,
+  refreshSession,
+  registerPasswordChangeRequiredHandler,
+  registerSessionExpiredHandler,
+} from '@/lib/api-client';
 import { isBackOfficeRole } from '@/lib/permissions';
 import { queryClient } from '@/lib/query-client';
 import { tokenStorage } from '@/lib/storage';
@@ -13,6 +18,11 @@ export type AuthUser = {
   email: string;
   role: AuthRole;
   roles: AuthRole[];
+  /**
+   * Đang dùng mật khẩu tạm (nhân viên mới tạo hoặc vừa được gửi lại mật khẩu): chỉ được đổi mật
+   * khẩu, mọi API khác trả 403 PASSWORD_CHANGE_REQUIRED cho tới khi đổi xong.
+   */
+  passwordChangeRequired?: boolean;
 };
 
 export type SessionState = {
@@ -77,6 +87,7 @@ function readRememberedUser(json: string | null): AuthUser | null {
       email: user.email,
       role: user.role,
       roles: user.roles,
+      passwordChangeRequired: user.passwordChangeRequired === true,
     };
   } catch {
     return null;
@@ -199,6 +210,19 @@ registerSessionExpiredHandler(() => {
 });
 
 /**
+ * Backend chặn mọi API vì tài khoản còn dùng mật khẩu tạm (vd. phiên khôi phục lúc mở app, hay
+ * admin vừa gửi lại mật khẩu tạm). Ghi cờ vào phiên để app chuyển sang màn đổi mật khẩu.
+ */
+registerPasswordChangeRequiredHandler(() => {
+  const { user } = state;
+  if (state.status !== 'authenticated' || !user || user.passwordChangeRequired) return;
+
+  const next = { ...user, passwordChangeRequired: true };
+  rememberUser(next);
+  setState({ user: next });
+});
+
+/**
  * Quyền (roles) nằm trong access token nên đổi quyền ở server — vd. admin vừa duyệt đơn đăng ký
  * bán hàng — không có hiệu lực cho tới khi token được cấp lại. Làm mới token rồi đọc lại quyền
  * để người dùng vào được khu người bán ngay mà không phải đăng nhập lại.
@@ -266,12 +290,14 @@ export async function restoreSession(): Promise<void> {
     // Người dùng có thể đã tự đăng nhập hoặc đăng xuất trong lúc chờ; không ghi đè phiên đó.
     if (!isCurrent()) return;
 
+    // /users/me trả được nghĩa là backend không còn bắt đổi mật khẩu.
     const user: AuthUser = {
       firstName: me.firstName,
       lastName: me.lastName,
       email: me.email,
       role: me.role,
       roles: me.roles,
+      passwordChangeRequired: false,
     };
     rememberUser(user);
     // Tài khoản có thể đã bị gỡ quyền quản trị trong lúc tắt app.

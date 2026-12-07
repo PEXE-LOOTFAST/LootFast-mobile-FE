@@ -63,7 +63,8 @@ function useAppActive() {
 export function RealtimeSync() {
   const queryClient = useQueryClient();
   const { isAuthenticated, user } = useAuthSession();
-  const userKey = user?.email.toLowerCase();
+  // Backend từ chối CONNECT của token còn mật khẩu tạm; chờ đổi mật khẩu xong (token mới) mới nối.
+  const userKey = user?.passwordChangeRequired ? undefined : user?.email.toLowerCase();
   const appActive = useAppActive();
 
   useEffect(() => {

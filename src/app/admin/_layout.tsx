@@ -10,16 +10,20 @@ import { usePermissions } from '@/hooks/use-permissions';
 // Thêm tab mới = tạo thêm file trong src/app/admin, khai báo icon trong AdminTabIcons, quyền
 // trong ADMIN_TAB_ACCESS rồi thêm một Screen ở đây.
 export default function AdminLayout() {
-  const { isBackOffice } = useAuthSession();
+  const { isBackOffice, user } = useAuthSession();
   const { can, home } = usePermissions();
   // Gọi trước lệnh return sớm (luật của hook). Số trên tab Quản lý nhắc admin còn yêu cầu xóa
   // tài khoản đang chờ, vì phải xử lý trong 30 ngày. Nhân viên không có quyền nên không gọi.
-  const deletions = usePendingDeletions(isBackOffice && can('ACCOUNT_DELETION_MANAGE'));
+  const deletions = usePendingDeletions(
+    isBackOffice && !user?.passwordChangeRequired && can('ACCOUNT_DELETION_MANAGE'),
+  );
   const pendingDeletions = deletions.data?.length ?? 0;
 
   // Chặn ở layout để mọi tab con đều được bảo vệ, kể cả khi mở thẳng bằng URL.
   // Đây chỉ là chặn giao diện — quyền thật vẫn phải do API kiểm tra.
   if (!isBackOffice) return <Redirect href="/admin-login" />;
+  // Còn mật khẩu tạm thì mọi API /admin trả 403: sang thẳng màn đổi mật khẩu, không dựng tab.
+  if (user?.passwordChangeRequired) return <Redirect href="/change-password" />;
 
   return (
     <Tabs

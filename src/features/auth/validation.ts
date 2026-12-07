@@ -1,4 +1,5 @@
 import type {
+  ChangePasswordValues,
   ForgotPasswordValues,
   LoginValues,
   OtpValues,
@@ -73,6 +74,22 @@ export function validateForgotPassword(
   values: ForgotPasswordValues,
 ): FormErrors<ForgotPasswordValues> {
   return { email: checkEmail(values.email) };
+}
+
+/** Mật khẩu mới phải khác mật khẩu đang dùng; backend cũng chặn (PASSWORD_UNCHANGED). */
+export function validateChangePassword(
+  values: ChangePasswordValues,
+): FormErrors<ChangePasswordValues> {
+  const sameAsCurrent =
+    values.newPassword.length > 0 && values.newPassword === values.currentPassword
+      ? 'Mật khẩu mới phải khác mật khẩu hiện tại'
+      : undefined;
+
+  return {
+    currentPassword: values.currentPassword ? undefined : 'Nhập mật khẩu hiện tại',
+    newPassword: checkNewPassword(values.newPassword) ?? sameAsCurrent,
+    confirmPassword: checkPasswordMatch(values.confirmPassword, values.newPassword),
+  };
 }
 
 export function validateResetPassword(
