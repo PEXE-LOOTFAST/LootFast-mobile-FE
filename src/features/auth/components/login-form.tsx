@@ -8,7 +8,8 @@ import { PasswordField } from '@/components/ui/password-field';
 import { TextField } from '@/components/ui/text-field';
 import { toAuthErrorMessage, toSocialErrorMessage } from '@/features/auth/api/auth-error-messages';
 import { useSignin } from '@/features/auth/api/use-signin';
-import { isGoogleLoginConfigured, useSocialLogin } from '@/features/auth/api/use-social-login';
+import { useGoogleLoginAvailable, useSocialLogin } from '@/features/auth/api/use-social-login';
+import { ApiException } from '@/lib/api-client';
 import { FormSection } from '@/features/auth/components/form-section';
 import { GoogleLogo } from '@/features/auth/components/google-logo';
 import { AuthIcons } from '@/features/auth/constants/icons';
@@ -27,6 +28,11 @@ export function LoginForm({ initialEmail = '', onSuccess, onForgotPassword }: Lo
   const theme = useTheme();
   const signin = useSignin(onSuccess);
   const socialLogin = useSocialLogin(onSuccess);
+  const showGoogle = useGoogleLoginAvailable();
+  // Backend vừa báo tài khoản này không được dùng Google: nút đã ẩn, chỉ còn giải thích vì sao.
+  const googleRefused =
+    socialLogin.error instanceof ApiException &&
+    socialLogin.error.code === 'SOCIAL_LOGIN_NOT_ALLOWED';
   const { values, errors, isSubmitting, setField, submit } = useForm<LoginValues>({
     initialValues: { email: initialEmail, password: '' },
     validate: validateLogin,
@@ -83,14 +89,16 @@ export function LoginForm({ initialEmail = '', onSuccess, onForgotPassword }: Lo
       </FormSection>
 
       {signin.error ? <InlineAlert message={toAuthErrorMessage(signin.error)} /> : null}
+      {googleRefused ? <InlineAlert message={toSocialErrorMessage(socialLogin.error)} /> : null}
 
       <BrandButton loading={isSubmitting} onPress={() => void submit()}>
         Đăng nhập
       </BrandButton>
 
       {/* Bản không có Google (web, Expo Go, thiếu client id) thì ẩn hẳn nút thay vì để người dùng
-          bấm rồi gặp lỗi, hay đọc một dòng giải thích kỹ thuật họ không làm gì được. */}
-      {isGoogleLoginConfigured ? (
+          bấm rồi gặp lỗi, hay đọc một dòng giải thích kỹ thuật họ không làm gì được. Tài khoản bị
+          backend cấm dùng Google (quản trị, nhân viên) cũng ẩn nút. */}
+      {showGoogle ? (
         <>
           <View style={styles.divider}>
             <View style={[styles.dividerLine, { backgroundColor: theme.border }]} />

@@ -42,6 +42,8 @@ const SOCIAL_MESSAGES: Record<string, string> = {
     'Email này đã có tài khoản đăng ký bằng mật khẩu. Hãy đăng nhập thường.',
   CONSENT_REQUIRED: 'Cần đồng ý điều khoản sử dụng và chính sách bảo mật.',
   ACCOUNT_NOT_VERIFIED: 'Tài khoản chưa xác thực email.',
+  SOCIAL_LOGIN_NOT_ALLOWED:
+    'Tài khoản quản trị và nhân viên chỉ đăng nhập bằng email và mật khẩu, không dùng Google.',
 };
 
 const OTP_MESSAGES: Record<string, string> = {

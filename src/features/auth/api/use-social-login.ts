@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { useSyncExternalStore } from 'react';
 import { Platform, TurboModuleRegistry } from 'react-native';
 
 import { toAuthUser } from '@/features/auth/api/signin';
@@ -28,6 +29,40 @@ const hasNativeGoogleModule =
 
 /** App chỉ phát hành trên Android; bản web và Expo Go chỉ dùng để dựng giao diện. */
 export const isGoogleLoginConfigured = hasNativeGoogleModule && Boolean(GOOGLE_WEB_CLIENT_ID);
+
+/**
+ * Backend trả SOCIAL_LOGIN_NOT_ALLOWED khi tài khoản Google trùng email một tài khoản nội bộ
+ * (ADMIN, STAFF): tài khoản này chỉ đăng nhập bằng email và mật khẩu. Nhớ lại tới khi tắt app để
+ * nút Google không hiện lại mỗi lần mở form đăng nhập; không lưu xuống máy vì người dùng khác
+ * trên cùng máy vẫn có thể dùng Google.
+ */
+let googleNotAllowed = false;
+const googleListeners = new Set<() => void>();
+
+function markGoogleNotAllowed() {
+  if (googleNotAllowed) return;
+  googleNotAllowed = true;
+  googleListeners.forEach((listener) => listener());
+}
+
+const subscribeGoogle = (listener: () => void) => {
+  googleListeners.add(listener);
+  return () => {
+    googleListeners.delete(listener);
+  };
+};
+const getGoogleNotAllowed = () => googleNotAllowed;
+
+/** Nút Google có nên hiện không: bản dựng có Google và backend chưa báo tài khoản bị cấm dùng. */
+export function useGoogleLoginAvailable() {
+  const notAllowed = useSyncExternalStore(
+    subscribeGoogle,
+    getGoogleNotAllowed,
+    getGoogleNotAllowed,
+  );
+
+  return isGoogleLoginConfigured && !notAllowed;
+}
 
 type GoogleModule = typeof import('react-native-credentials-manager');
 
@@ -102,6 +137,11 @@ export function useSocialLogin(onSuccess: () => void) {
       }
 
       return socialLoginRequest({ provider, idToken, nonce, ...readNameFromIdToken(idToken) });
+    },
+    onError: (error) => {
+      if (error instanceof ApiException && error.code === 'SOCIAL_LOGIN_NOT_ALLOWED') {
+        markGoogleNotAllowed();
+      }
     },
     // Lưu token trước khi gọi onSuccess: điều hướng xong là mọi request sau đã có Authorization.
     onSuccess: async (response) => {
