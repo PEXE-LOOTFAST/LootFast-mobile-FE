@@ -24,6 +24,7 @@ import { AdminHeader } from '@/features/admin/components/admin-header';
 import { AdminSearchBar } from '@/features/admin/components/admin-search-bar';
 import { ManagedAccountRow } from '@/features/admin/components/managed-account-row';
 import { RejectApplicationDialog } from '@/features/admin/components/reject-application-dialog';
+import { StaffEntryCard } from '@/features/admin/components/staff-list-screen';
 import type { ManagedAccount } from '@/features/admin/types';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useTheme } from '@/hooks/use-theme';
@@ -99,6 +100,7 @@ export function AdminManageScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
+          {can('STAFF_MANAGE') ? <StaffEntryCard /> : null}
           {can('ACCOUNT_DELETION_MANAGE') ? <DeletionQueueCard /> : null}
 
           <AdminSearchBar

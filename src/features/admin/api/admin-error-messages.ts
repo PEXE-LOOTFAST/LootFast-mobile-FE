@@ -108,6 +108,27 @@ export function toTicketErrorMessage(error: unknown): string {
   return toMessage(error, TICKET_MESSAGES, 'Thao tác không thành công. Vui lòng thử lại.');
 }
 
+const STAFF_MESSAGES: Record<string, string> = {
+  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  ACCESS_DENIED: 'Tài khoản này không có quyền quản lý nhân viên.',
+  VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Kiểm tra lại email, họ tên hoặc lý do.',
+  STAFF_EMAIL_DOMAIN_INVALID: 'Email nhân viên phải có dạng ten@lootfast.id.vn.',
+  DUPLICATE_EMAIL: 'Email này đã có tài khoản trên LootFast.',
+  STAFF_NOT_FOUND: 'Không tìm thấy nhân viên này. Hãy tải lại danh sách.',
+  STAFF_PASSWORD_ALREADY_CHANGED:
+    'Nhân viên đã tự đặt mật khẩu. Nếu quên, nhân viên dùng "Quên mật khẩu" ở màn đăng nhập.',
+  ACCOUNT_ACTION_FORBIDDEN: 'Nhân viên đã bị vô hiệu hóa nên không gửi lại mật khẩu được.',
+  LINKED_ACCOUNT_NOT_FOUND: 'Không có tài khoản LootFast nào với email cá nhân này.',
+  LINKED_ACCOUNT_INVALID:
+    'Không liên kết được tài khoản cá nhân này (là tài khoản nội bộ, đã xóa, hoặc đã liên kết với nhân viên khác).',
+  RESOURCE_BUSY: 'Tài khoản đang được xử lý. Thử lại sau giây lát.',
+};
+
+/** Lỗi khi tạo, gửi lại mật khẩu tạm, vô hiệu hóa nhân viên hoặc xem nhật ký. */
+export function toStaffErrorMessage(error: unknown): string {
+  return toMessage(error, STAFF_MESSAGES, 'Thao tác không thành công. Vui lòng thử lại.');
+}
+
 /** Lỗi khi đăng nhập ở cổng quản trị. */
 export function toAdminSigninErrorMessage(error: unknown): string {
   return toMessage(error, SIGNIN_MESSAGES, 'Đăng nhập không thành công. Vui lòng thử lại.');

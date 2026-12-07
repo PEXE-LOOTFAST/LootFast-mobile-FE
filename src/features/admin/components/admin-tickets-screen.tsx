@@ -22,10 +22,10 @@ import {
 } from '@/features/admin/api/tickets';
 import { AdminHeader } from '@/features/admin/components/admin-header';
 import { AdminIcons } from '@/features/admin/constants/icons';
+import { formatDateTime } from '@/features/admin/format';
 import { useProfile } from '@/features/profile/api/use-profile';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useTheme } from '@/hooks/use-theme';
-import { formatShortDate, formatTimeOfDay } from '@/lib/format';
 
 type Filter = { id: string; label: string; status: TicketStatus | null; adminOnly?: boolean };
 
@@ -47,12 +47,6 @@ export const TICKET_STATUS_TONE: Record<TicketStatus, BadgeTone> = {
   ESCALATED: 'danger',
   DONE: 'neutral',
 };
-
-export function ticketDateTime(value: string | null) {
-  if (!value) return '—';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : `${formatTimeOfDay(date)} · ${formatShortDate(date)}`;
-}
 
 /** "Bạn đang xử lý" / "Đang xử lý: Lan" / "Chưa ai nhận", để cả nhóm biết ticket đang ở tay ai. */
 export function describeAssignee(ticket: AdminTicketDto, myId: string | undefined) {
@@ -174,7 +168,7 @@ function TicketRow({ item, myId }: { item: AdminTicketDto; myId: string | undefi
       </View>
       <AppText tone="textSecondary" variant="footnote">
         {TICKET_CATEGORY_LABEL[ticket.category]} · {TICKET_ORIGIN_LABEL[ticket.origin]} ·{' '}
-        {ticketDateTime(ticket.createdAt)}
+        {formatDateTime(ticket.createdAt)}
       </AppText>
       <AppText
         tone={isMine ? 'primary' : 'textSecondary'}

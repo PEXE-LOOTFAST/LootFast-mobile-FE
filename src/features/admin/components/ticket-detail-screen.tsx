@@ -32,8 +32,8 @@ import {
 import {
   TICKET_STATUS_TONE,
   describeAssignee,
-  ticketDateTime,
 } from '@/features/admin/components/admin-tickets-screen';
+import { formatDateTime } from '@/features/admin/format';
 import { RejectApplicationDialog } from '@/features/admin/components/reject-application-dialog';
 import { useProfile } from '@/features/profile/api/use-profile';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -185,7 +185,7 @@ export function TicketDetailScreen() {
           </AppText>
           <InfoLine label="Loại" value={TICKET_CATEGORY_LABEL[ticket.category]} />
           <InfoLine label="Người gửi" value={TICKET_ORIGIN_LABEL[ticket.origin]} />
-          <InfoLine label="Gửi lúc" value={ticketDateTime(ticket.createdAt)} />
+          <InfoLine label="Gửi lúc" value={formatDateTime(ticket.createdAt)} />
           {ticket.orderId ? <InfoLine label="Mã đơn" value={ticket.orderId} /> : null}
           <AppText variant="bodySm">{ticket.description}</AppText>
           {ticket.evidenceImageUrl ? (
@@ -205,7 +205,7 @@ export function TicketDetailScreen() {
           <AppText tone={assignee ? 'text' : 'textSecondary'} variant="bodySm">
             {assignee ?? 'Chưa ai nhận'}
             {data.acknowledgedAt && ticket.status !== 'NEW'
-              ? ` · nhận lúc ${ticketDateTime(data.acknowledgedAt)}`
+              ? ` · nhận lúc ${formatDateTime(data.acknowledgedAt)}`
               : ''}
           </AppText>
           {data.escalationReason ? (
@@ -273,7 +273,7 @@ export function TicketDetailScreen() {
             {detail.data.history.map((event, index) => (
               <View key={`${event.createdAt}-${index}`} style={styles.event}>
                 <AppText tone="textSecondary" variant="footnote">
-                  {ticketDateTime(event.createdAt)}
+                  {formatDateTime(event.createdAt)}
                 </AppText>
                 <AppText variant="bodySm" weight="bold">
                   {TICKET_EVENT_LABEL[event.action] ?? event.action}
