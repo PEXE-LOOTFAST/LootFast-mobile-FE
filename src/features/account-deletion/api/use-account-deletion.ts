@@ -7,16 +7,17 @@ import {
   type AccountDeletionRequestDto,
 } from '@/features/account-deletion/api/account-deletion';
 import { useAuthSession } from '@/hooks/use-auth-session';
+import { isBackOfficeRole } from '@/lib/permissions';
 import { ACCOUNT_DELETION_QUERY_KEY } from '@/lib/query-client';
 
 /**
- * Chỉ tài khoản người mua/người bán mới tự xóa được; backend trả 403 cho ADMIN nên mục xóa tài
- * khoản không hiện với tài khoản có quyền quản trị.
+ * Chỉ tài khoản người mua/người bán mới tự xóa được; backend trả 403 cho ADMIN và STAFF nên mục
+ * xóa tài khoản không hiện với tài khoản nội bộ.
  */
 export function useCanRequestDeletion() {
   const { isAuthenticated, user } = useAuthSession();
 
-  return isAuthenticated && Boolean(user) && !user?.roles.includes('ADMIN');
+  return isAuthenticated && Boolean(user) && !isBackOfficeRole(user?.roles ?? []);
 }
 
 /** Yêu cầu xóa gần nhất (null khi chưa từng gửi). Lỗi tải thì các banner chỉ im lặng không hiện. */

@@ -94,7 +94,7 @@ function DeletionRow({ item, now }: { item: AdminDeletionItemDto; now: Date }) {
   const theme = useTheme();
   const due = getDueState(item.dueAt, now);
   const roles = item.roles
-    .filter((role) => role !== 'ADMIN')
+    .filter((role) => role !== 'ADMIN' && role !== 'STAFF')
     .map((role) => ROLE_LABEL[role] ?? role)
     .join(', ');
 

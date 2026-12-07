@@ -153,6 +153,7 @@ export const ROLE_LABEL: Record<string, string> = {
   BUYER: 'Người mua',
   MERCHANT: 'Người bán',
   ADMIN: 'Quản trị',
+  STAFF: 'Nhân viên',
 };
 
 export const SOURCE_LABEL: Record<DeletionSource, string> = {

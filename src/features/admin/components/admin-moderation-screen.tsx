@@ -13,7 +13,9 @@ import { MAX_REMOVAL_REASON_LENGTH } from '@/features/admin/api/deal-images';
 import { useRemoveViolatingImage } from '@/features/admin/api/use-deal-images';
 import { AdminHeader } from '@/features/admin/components/admin-header';
 import { ReviewReportsPanel } from '@/features/admin/components/review-reports-panel';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useTheme } from '@/hooks/use-theme';
+import type { Permission } from '@/lib/permissions';
 
 /**
  * Kiểm duyệt nội dung, gồm hai phần:
@@ -27,14 +29,18 @@ import { useTheme } from '@/hooks/use-theme';
  */
 type ModerationTab = 'reports' | 'images';
 
-const MODERATION_TABS: { id: ModerationTab; label: string }[] = [
-  { id: 'reports', label: 'Báo cáo đánh giá' },
-  { id: 'images', label: 'Gỡ ảnh deal' },
+const MODERATION_TABS: { id: ModerationTab; label: string; permission: Permission }[] = [
+  { id: 'reports', label: 'Báo cáo đánh giá', permission: 'REVIEW_MODERATE' },
+  { id: 'images', label: 'Gỡ ảnh deal', permission: 'DEAL_IMAGE_MODERATE' },
 ];
 
 export function AdminModerationScreen() {
   const theme = useTheme();
-  const [tab, setTab] = useState<ModerationTab>('reports');
+  const { can } = usePermissions();
+  const tabs = MODERATION_TABS.filter((item) => can(item.permission));
+  const [selectedTab, setTab] = useState<ModerationTab>(tabs[0]?.id ?? 'reports');
+  // Phòng khi quyền đổi lúc đang mở màn: luôn đứng ở một tab còn được phép.
+  const tab = tabs.some((item) => item.id === selectedTab) ? selectedTab : tabs[0]?.id;
   const [today] = useState(() => new Date());
   const [imageId, setImageId] = useState('');
   const [reason, setReason] = useState('');
@@ -78,11 +84,13 @@ export function AdminModerationScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
-          <SegmentedTabs items={MODERATION_TABS} onChange={setTab} value={tab} />
+          {tabs.length > 1 && tab ? (
+            <SegmentedTabs items={tabs} onChange={setTab} value={tab} />
+          ) : null}
 
           {tab === 'reports' ? (
             <ReviewReportsPanel />
-          ) : (
+          ) : tab === 'images' ? (
             <>
               <View
                 style={[
@@ -163,7 +171,7 @@ export function AdminModerationScreen() {
                 </View>
               ) : null}
             </>
-          )}
+          ) : null}
         </View>
       </KeyboardAwareScrollView>
     </View>

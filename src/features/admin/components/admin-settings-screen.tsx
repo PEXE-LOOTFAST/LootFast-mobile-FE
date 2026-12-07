@@ -34,9 +34,12 @@ export function AdminSettingsScreen() {
     [user?.firstName, user?.lastName].filter(Boolean).join(' ');
   const accountEmail = profile?.email ?? user?.email ?? '';
   // Nhãn vai trò lấy từ role backend trả về thay vì gán cứng.
-  const accountRole = (profile?.roles ?? user?.roles ?? []).includes('ADMIN')
+  const roles = profile?.roles ?? user?.roles ?? [];
+  const accountRole = roles.includes('ADMIN')
     ? 'Quản trị viên'
-    : 'Tài khoản';
+    : roles.includes('STAFF')
+      ? 'Nhân viên'
+      : 'Tài khoản';
 
   // Đăng xuất xong quay lại cổng quản trị để người dùng tiếp theo đăng nhập lại.
   const handleSignOut = () =>

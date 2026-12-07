@@ -25,6 +25,7 @@ import { AdminSearchBar } from '@/features/admin/components/admin-search-bar';
 import { ManagedAccountRow } from '@/features/admin/components/managed-account-row';
 import { RejectApplicationDialog } from '@/features/admin/components/reject-application-dialog';
 import type { ManagedAccount } from '@/features/admin/types';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useTheme } from '@/hooks/use-theme';
 import { toDisplayPhone, toSearchKeyword } from '@/lib/phone';
 
@@ -47,6 +48,7 @@ function toAccount(user: AdminUserDto): ManagedAccount {
 /** Quản lý tài khoản: tìm kiếm, khoá / mở khoá (bắt buộc kèm lý do) qua /admin/users. */
 export function AdminManageScreen() {
   const theme = useTheme();
+  const { can } = usePermissions();
   const [today] = useState(() => new Date());
   const [search, setSearch] = useState('');
   const [keyword, setKeyword] = useState('');
@@ -97,7 +99,7 @@ export function AdminManageScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
-          <DeletionQueueCard />
+          {can('ACCOUNT_DELETION_MANAGE') ? <DeletionQueueCard /> : null}
 
           <AdminSearchBar
             onChange={setSearch}

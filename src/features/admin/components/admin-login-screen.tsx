@@ -9,18 +9,22 @@ import { AdminLoginForm } from '@/features/admin/components/admin-login-form';
 import { AdminIcons } from '@/features/admin/constants/icons';
 import { AuthBackdrop } from '@/features/auth/components/auth-backdrop';
 import { useAuthSession } from '@/hooks/use-auth-session';
+import { getSessionState } from '@/lib/auth-session';
 import { useTheme } from '@/hooks/use-theme';
+import { backOfficeHome } from '@/lib/permissions';
 
 // Cổng đăng nhập riêng cho quản trị: không có tab đăng ký vì tài khoản admin do hệ thống cấp.
 export function AdminLoginScreen() {
   const theme = useTheme();
-  const { isAdmin } = useAuthSession();
+  const { isBackOffice, user } = useAuthSession();
+  const home = backOfficeHome(user?.roles ?? []);
 
   // Đã đăng nhập quản trị rồi thì vào thẳng, không bắt nhập lại.
-  if (isAdmin) return <Redirect href="/admin/overview" />;
+  if (isBackOffice) return <Redirect href={home} />;
 
-  // Đăng nhập thật: useAdminSignin đã mở phiên quản trị, ở đây chỉ còn việc điều hướng.
-  const enterAdmin = () => router.replace('/admin/overview');
+  // Đăng nhập thật: useAdminSignin đã mở phiên quản trị, ở đây chỉ còn việc điều hướng. Đọc
+  // lại phiên vì `user` ở trên vẫn là của lần render trước khi đăng nhập.
+  const enterAdmin = () => router.replace(backOfficeHome(getSessionState().user?.roles ?? []));
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
@@ -42,7 +46,7 @@ export function AdminLoginScreen() {
             </Text>
           </View>
           <Text style={[styles.tagline, { color: theme.textSecondary }]}>
-            Khu vực dành riêng cho quản trị viên
+            Khu vực dành riêng cho quản trị viên và nhân viên
           </Text>
         </View>
 
