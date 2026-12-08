@@ -12,6 +12,11 @@ export type StaffDto = {
   firstName: string;
   lastName: string;
   status: StaffStatus;
+  /**
+   * Email cá nhân nhận mật khẩu tạm. null: tài khoản tạo trước khi có trường này, thư đi về email
+   * đăng nhập (thường không tới vì miền công ty không có hộp thư thật).
+   */
+  invitationEmail?: string | null;
   linkedAccount: { userId: string; email: string } | null;
   temporaryPasswordExpiresAt: string | null;
   createdAt: string;
@@ -34,6 +39,8 @@ export type StaffAuditDto = {
 
 export type CreateStaffPayload = {
   email: string;
+  /** Email cá nhân nhận mật khẩu tạm; email đăng nhập vẫn là `email`. */
+  invitationEmail: string;
   firstName: string;
   lastName: string;
   linkedAccountEmail?: string;
@@ -41,6 +48,22 @@ export type CreateStaffPayload = {
 
 /** Email nhân viên phải thuộc miền này (StaffAccountService). */
 export const STAFF_EMAIL_DOMAIN = 'lootfast.id.vn';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Lỗi của ô email nhận mật khẩu tạm, undefined là hợp lệ. Miền công ty chỉ chuyển tiếp thư qua
+ * Cloudflare cho địa chỉ đã khai báo, nên không nhận địa chỉ @lootfast.id.vn ở đây.
+ */
+export function invitationEmailError(value: string): string | undefined {
+  const email = value.trim().toLowerCase();
+  if (!email) return 'Nhập email cá nhân để nhân viên nhận mật khẩu tạm.';
+  if (!EMAIL_PATTERN.test(email)) return 'Nhập đúng địa chỉ email.';
+  if (email.endsWith(`@${STAFF_EMAIL_DOMAIN}`)) {
+    return `Địa chỉ @${STAFF_EMAIL_DOMAIN} không nhận được thư. Nhập email cá nhân, vd. Gmail.`;
+  }
+  return undefined;
+}
 /** Backend giới hạn lý do vô hiệu hóa 400 ký tự (DeactivateStaffRequest). */
 export const DEACTIVATE_REASON_MAX = 400;
 
@@ -94,17 +117,23 @@ function useStaffMutation<TVariables>(request: (variables: TVariables) => Promis
   });
 }
 
-/** Tạo nhân viên; backend gửi mật khẩu tạm (hết hạn sau 72 giờ) thẳng vào email nhân viên. */
+/** Tạo nhân viên; backend gửi mật khẩu tạm (hết hạn sau 72 giờ) tới email cá nhân nhân viên. */
 export function useCreateStaff() {
   return useStaffMutation((payload: CreateStaffPayload) =>
     apiRequest<StaffDto>('/admin/staff', { method: 'POST', body: payload }),
   );
 }
 
-/** Gửi mật khẩu tạm mới, chỉ khi nhân viên chưa tự đặt mật khẩu; các phiên cũ bị thu hồi. */
+/**
+ * Gửi mật khẩu tạm mới, chỉ khi nhân viên chưa tự đặt mật khẩu; các phiên cũ bị thu hồi.
+ * `invitationEmail` thay email nhận thư đã lưu trước khi gửi.
+ */
 export function useResendTemporaryPassword() {
-  return useStaffMutation((id: string) =>
-    apiRequest<StaffDto>(`/admin/staff/${id}/temporary-password`, { method: 'POST' }),
+  return useStaffMutation(({ id, invitationEmail }: { id: string; invitationEmail: string }) =>
+    apiRequest<StaffDto>(`/admin/staff/${id}/temporary-password`, {
+      method: 'POST',
+      body: { invitationEmail },
+    }),
   );
 }
 
