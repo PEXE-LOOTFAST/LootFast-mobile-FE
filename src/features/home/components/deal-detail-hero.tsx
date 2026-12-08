@@ -17,7 +17,8 @@ type DealDetailHeroProps = {
   deal: Deal;
   isFavorite: boolean;
   onBack: () => void;
-  onToggleFavorite: () => void;
+  /** Bỏ trống để ẩn nút trái tim (deal minh họa không lưu được). */
+  onToggleFavorite?: () => void;
   onShare: () => void;
 };
 
@@ -46,12 +47,14 @@ export function DealDetailHero({
         <View style={styles.actionGroup}>
           {/* Material Symbols trên Android/web không có bản tô đặc, nên trạng thái "đã thích"
               thể hiện bằng nền đỏ thay vì đổi sang icon trái tim đặc. */}
-          <HeroButton
-            accessibilityLabel={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
-            activeColor={isFavorite ? theme.danger : undefined}
-            icon={HomeIcons.heart}
-            onPress={onToggleFavorite}
-          />
+          {onToggleFavorite ? (
+            <HeroButton
+              accessibilityLabel={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
+              activeColor={isFavorite ? theme.danger : undefined}
+              icon={HomeIcons.heart}
+              onPress={onToggleFavorite}
+            />
+          ) : null}
           <HeroButton accessibilityLabel="Chia sẻ deal" icon={HomeIcons.share} onPress={onShare} />
         </View>
       </View>

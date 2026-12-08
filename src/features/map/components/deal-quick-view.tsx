@@ -71,14 +71,17 @@ export function DealQuickView({ deal, latitude, longitude, onOpen, onClose }: De
         </View>
       </Pressable>
 
-      <View style={[styles.directions, { borderTopColor: theme.border }]}>
-        <StoreDirections
-          address={deal.store.address}
-          latitude={latitude}
-          longitude={longitude}
-          straightKm={deal.distanceKm}
-        />
-      </View>
+      {/* Không chỉ đường tới quán minh họa: quán không có thật. */}
+      {isDemo ? null : (
+        <View style={[styles.directions, { borderTopColor: theme.border }]}>
+          <StoreDirections
+            address={deal.store.address}
+            latitude={latitude}
+            longitude={longitude}
+            straightKm={deal.distanceKm}
+          />
+        </View>
+      )}
 
       <Pressable
         accessibilityLabel="Đóng xem nhanh"
