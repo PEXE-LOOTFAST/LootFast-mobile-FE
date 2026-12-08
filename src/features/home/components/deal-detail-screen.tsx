@@ -27,6 +27,7 @@ import { useNow } from '@/hooks/use-now';
 import { requireAuth } from '@/lib/auth-session';
 import { DealDetailHero } from '@/features/home/components/deal-detail-hero';
 import { DealMeta } from '@/features/home/components/deal-meta';
+import { DemoDealNotice, isDemoDeal } from '@/features/home/components/demo-deal';
 import { StoreReviewsCard } from '@/features/review/components/store-reviews-card';
 import { DetailCard } from '@/features/home/components/detail-card';
 import { PickupSlotPicker } from '@/features/home/components/pickup-slot-picker';
@@ -75,6 +76,7 @@ export function DealDetailScreen() {
 function DealDetail({ deal }: { deal: Deal }) {
   const theme = useTheme();
   const { user } = useAuthSession();
+  const isDemo = isDemoDeal(deal);
 
   // Khung giờ co lại theo thời gian thực nên tính lại mỗi phút; lát đã qua tự biến mất.
   const now = useNow();
@@ -130,6 +132,8 @@ function DealDetail({ deal }: { deal: Deal }) {
         />
 
         <View style={styles.cards}>
+          {isDemo ? <DemoDealNotice notice={deal.demoNotice} /> : null}
+
           <DetailCard>
             <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
               {deal.name}

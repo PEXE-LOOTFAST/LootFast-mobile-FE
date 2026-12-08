@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
 import { DealImage } from '@/features/home/components/deal-image';
 import { DealMeta } from '@/features/home/components/deal-meta';
+import { DemoBadge, isDemoDeal } from '@/features/home/components/demo-deal';
 import { HomeIcons } from '@/features/home/constants/icons';
 import type { Deal } from '@/features/home/types';
 import { StoreDirections } from '@/features/map/components/store-directions';
@@ -24,6 +25,7 @@ type DealQuickViewProps = {
 export function DealQuickView({ deal, latitude, longitude, onOpen, onClose }: DealQuickViewProps) {
   const theme = useTheme();
   const discount = formatDiscount(deal.price, deal.originalPrice);
+  const isDemo = isDemoDeal(deal);
 
   return (
     <View
@@ -31,7 +33,7 @@ export function DealQuickView({ deal, latitude, longitude, onOpen, onClose }: De
     >
       <Pressable
         accessibilityHint="Mở chi tiết deal"
-        accessibilityLabel={`${deal.name}, ${deal.store.name}, giá ${formatPrice(deal.price)}`}
+        accessibilityLabel={`${isDemo ? 'Deal minh họa, ' : ''}${deal.name}, ${deal.store.name}, giá ${formatPrice(deal.price)}`}
         accessibilityRole="button"
         onPress={onOpen}
         style={({ pressed }) => [styles.content, pressed && styles.pressed]}
@@ -39,6 +41,7 @@ export function DealQuickView({ deal, latitude, longitude, onOpen, onClose }: De
         <DealImage emoji={deal.emoji} emojiSize={34} style={styles.image} uri={deal.imageUrl} />
 
         <View style={styles.copy}>
+          {isDemo ? <DemoBadge size="sm" /> : null}
           <Text numberOfLines={1} style={[styles.store, { color: theme.textSecondary }]}>
             {deal.store.name}
           </Text>

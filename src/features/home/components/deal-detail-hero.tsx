@@ -5,6 +5,7 @@ import { Radius, StaticColors } from '@/constants/theme';
 import { Badge } from '@/components/ui/badge';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { DealImage } from '@/features/home/components/deal-image';
+import { DemoBadge, isDemoDeal } from '@/features/home/components/demo-deal';
 import { HomeIcons } from '@/features/home/constants/icons';
 import type { Deal } from '@/features/home/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -55,7 +56,10 @@ export function DealDetailHero({
         </View>
       </View>
 
-      {discount ? <Badge label={discount} size="lg" style={styles.discount} tone="danger" /> : null}
+      <View style={styles.badges}>
+        {isDemoDeal(deal) ? <DemoBadge size="lg" /> : null}
+        {discount ? <Badge label={discount} size="lg" tone="danger" /> : null}
+      </View>
     </View>
   );
 }
@@ -104,5 +108,5 @@ const styles = StyleSheet.create({
     backgroundColor: StaticColors.imageScrim,
   },
   pressed: { opacity: 0.8 },
-  discount: { position: 'absolute', left: 16, bottom: 14 },
+  badges: { position: 'absolute', left: 16, bottom: 14, flexDirection: 'row', gap: 6 },
 });

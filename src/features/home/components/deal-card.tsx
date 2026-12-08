@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Radius, RatingColor, Shadow, Spacing } from '@/constants/theme';
 import { DealImage } from '@/features/home/components/deal-image';
 import { DealMeta } from '@/features/home/components/deal-meta';
+import { DemoBadge, isDemoDeal } from '@/features/home/components/demo-deal';
 import { LOW_STOCK_THRESHOLD } from '@/features/home/constants/deals';
 import { HomeIcons } from '@/features/home/constants/icons';
 import type { Deal } from '@/features/home/types';
@@ -29,12 +30,14 @@ type DealCardProps = {
 export function DealCard({ deal, onPress, showDistance = true }: DealCardProps) {
   const theme = useTheme();
   const discount = formatDiscount(deal.price, deal.originalPrice);
-  const isLowStock = deal.remaining <= LOW_STOCK_THRESHOLD;
+  const isDemo = isDemoDeal(deal);
+  // Quán minh họa không bán thật nên không giục "sắp hết".
+  const isLowStock = !isDemo && deal.remaining <= LOW_STOCK_THRESHOLD;
   const hasRating = deal.store.rating > 0;
 
   return (
     <Pressable
-      accessibilityLabel={`${deal.name}, ${deal.store.name}, giá ${formatPrice(deal.price)}, lấy từ ${deal.pickupWindow.start} đến ${deal.pickupWindow.end}`}
+      accessibilityLabel={`${isDemo ? 'Deal minh họa, ' : ''}${deal.name}, ${deal.store.name}, giá ${formatPrice(deal.price)}, lấy từ ${deal.pickupWindow.start} đến ${deal.pickupWindow.end}`}
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
       style={({ pressed }) => [
@@ -47,7 +50,10 @@ export function DealCard({ deal, onPress, showDistance = true }: DealCardProps) 
         <DealImage emoji={deal.emoji} emojiSize={48} style={styles.image} uri={deal.imageUrl} />
 
         <View style={styles.overlayTop}>
-          {discount ? <Badge label={discount} size="lg" tone="danger" /> : <View />}
+          <View style={styles.badges}>
+            {isDemo ? <DemoBadge size="lg" /> : null}
+            {discount ? <Badge label={discount} size="lg" tone="danger" /> : null}
+          </View>
           {showDistance ? (
             <View style={[styles.pill, { backgroundColor: theme.backgroundElement }]}>
               <Icon name={HomeIcons.distance} color={theme.text} size={12} />
@@ -151,6 +157,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  badges: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
