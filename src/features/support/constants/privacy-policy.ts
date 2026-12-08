@@ -1,4 +1,4 @@
-export const SUPPORT_EMAIL = 'lootfast.app@gmail.com';
+export const SUPPORT_EMAIL = 'support@lootfast.id.vn';
 
 /** Tiêu đề email khi người dùng không gửi được yêu cầu xóa trong app, để nhóm hỗ trợ lọc thư. */
 export const ACCOUNT_DELETION_SUBJECT = 'Yêu cầu xóa tài khoản LootFast';
