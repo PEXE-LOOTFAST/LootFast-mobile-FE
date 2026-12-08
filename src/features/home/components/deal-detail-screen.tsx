@@ -27,6 +27,7 @@ import { useNow } from '@/hooks/use-now';
 import { requireAuth } from '@/lib/auth-session';
 import { DealDetailHero } from '@/features/home/components/deal-detail-hero';
 import { DealMeta } from '@/features/home/components/deal-meta';
+import { DemoDealNotice, isDemoDeal } from '@/features/home/components/demo-deal';
 import { StoreReviewsCard } from '@/features/review/components/store-reviews-card';
 import { DetailCard } from '@/features/home/components/detail-card';
 import { PickupSlotPicker } from '@/features/home/components/pickup-slot-picker';
@@ -75,6 +76,7 @@ export function DealDetailScreen() {
 function DealDetail({ deal }: { deal: Deal }) {
   const theme = useTheme();
   const { user } = useAuthSession();
+  const isDemo = isDemoDeal(deal);
 
   // Khung giờ co lại theo thời gian thực nên tính lại mỗi phút; lát đã qua tự biến mất.
   const now = useNow();
@@ -118,26 +120,36 @@ function DealDetail({ deal }: { deal: Deal }) {
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       {/* Ảnh món tràn lên dưới status bar nên cần chữ sáng; màn tải và màn lỗi giữ màu theo theme. */}
       <FocusedStatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, isDemo && styles.contentWithoutBar]}
+        showsVerticalScrollIndicator={false}
+      >
         <DealDetailHero
           deal={deal}
           isFavorite={isFavorite}
           onBack={goBack}
           onShare={handleShare}
-          onToggleFavorite={() =>
-            requireAuth(() => toggleFavorite.mutate({ dealId: deal.id, isSaved: isFavorite }))
+          onToggleFavorite={
+            isDemo
+              ? undefined
+              : () =>
+                  requireAuth(() => toggleFavorite.mutate({ dealId: deal.id, isSaved: isFavorite }))
           }
         />
 
         <View style={styles.cards}>
+          {isDemo ? <DemoDealNotice notice={deal.demoNotice} /> : null}
+
           <DetailCard>
             <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
               {deal.name}
             </Text>
 
+            {/* Quán minh họa không có hồ sơ thật (API quán trả lỗi) nên không mở được. */}
             <Pressable
-              accessibilityHint="Mở hồ sơ cửa hàng"
-              accessibilityRole="button"
+              accessibilityHint={isDemo ? undefined : 'Mở hồ sơ cửa hàng'}
+              accessibilityRole={isDemo ? undefined : 'button'}
+              disabled={isDemo}
               onPress={() =>
                 router.navigate({
                   pathname: '/store/[id]',
@@ -174,7 +186,7 @@ function DealDetail({ deal }: { deal: Deal }) {
               </View>
             </Pressable>
 
-            <DealDirections deal={deal} />
+            {isDemo ? null : <DealDirections deal={deal} />}
 
             <View style={styles.priceRow}>
               <Text style={[styles.price, { color: theme.primary }]}>
@@ -199,40 +211,44 @@ function DealDetail({ deal }: { deal: Deal }) {
             </View>
           </DetailCard>
 
-          <DetailCard>
-            <View style={styles.quantityRow}>
-              <View style={styles.quantityCopy}>
-                <Text
-                  accessibilityRole="header"
-                  style={[styles.quantityTitle, { color: theme.text }]}
-                >
-                  Bạn muốn đặt mấy phần?
-                </Text>
-                <Text style={[styles.quantityHint, { color: theme.textSecondary }]}>
-                  {deal.remaining < ORDER_MAX_QUANTITY
-                    ? `Tối đa ${maxQuantity} phần (deal còn ${deal.remaining} phần)`
-                    : `Tối đa ${ORDER_MAX_QUANTITY} phần mỗi lần đặt`}
-                </Text>
-              </View>
-              <QuantityStepper
-                disabled={reservation.status !== 'idle'}
-                max={maxQuantity}
-                onChange={setRequestedQuantity}
-                value={quantity}
-              />
-            </View>
+          {isDemo ? null : (
+            <>
+              <DetailCard>
+                <View style={styles.quantityRow}>
+                  <View style={styles.quantityCopy}>
+                    <Text
+                      accessibilityRole="header"
+                      style={[styles.quantityTitle, { color: theme.text }]}
+                    >
+                      Bạn muốn đặt mấy phần?
+                    </Text>
+                    <Text style={[styles.quantityHint, { color: theme.textSecondary }]}>
+                      {deal.remaining < ORDER_MAX_QUANTITY
+                        ? `Tối đa ${maxQuantity} phần (deal còn ${deal.remaining} phần)`
+                        : `Tối đa ${ORDER_MAX_QUANTITY} phần mỗi lần đặt`}
+                    </Text>
+                  </View>
+                  <QuantityStepper
+                    disabled={reservation.status !== 'idle'}
+                    max={maxQuantity}
+                    onChange={setRequestedQuantity}
+                    value={quantity}
+                  />
+                </View>
 
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+                <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
-            <PickupSlotPicker
-              disabled={reservation.status !== 'idle'}
-              onSelect={(slot) => setSelectedSlotKey(slot.from)}
-              selected={selectedSlot}
-              slots={slots}
-            />
-          </DetailCard>
+                <PickupSlotPicker
+                  disabled={reservation.status !== 'idle'}
+                  onSelect={(slot) => setSelectedSlotKey(slot.from)}
+                  selected={selectedSlot}
+                  slots={slots}
+                />
+              </DetailCard>
 
-          <ReservationInfoCard now={now} slot={selectedSlot} total={total} />
+              <ReservationInfoCard now={now} slot={selectedSlot} total={total} />
+            </>
+          )}
 
           <DetailCard>
             <View style={styles.location}>
@@ -240,27 +256,31 @@ function DealDetail({ deal }: { deal: Deal }) {
               <Text numberOfLines={2} style={[styles.address, { color: theme.text }]}>
                 {deal.store.address}
               </Text>
-              <Pressable
-                accessibilityLabel="Xem cửa hàng trên bản đồ"
-                accessibilityRole="button"
-                onPress={() => router.navigate('/map')}
-                style={({ pressed }) => [
-                  styles.mapButton,
-                  { backgroundColor: theme.primary },
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Icon name={HomeIcons.location} color={theme.onPrimary} size={14} />
-                <Text style={[styles.mapButtonText, { color: theme.onPrimary }]}>Bản đồ</Text>
-              </Pressable>
+              {isDemo ? null : (
+                <Pressable
+                  accessibilityLabel="Xem cửa hàng trên bản đồ"
+                  accessibilityRole="button"
+                  onPress={() => router.navigate('/map')}
+                  style={({ pressed }) => [
+                    styles.mapButton,
+                    { backgroundColor: theme.primary },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Icon name={HomeIcons.location} color={theme.onPrimary} size={14} />
+                  <Text style={[styles.mapButtonText, { color: theme.onPrimary }]}>Bản đồ</Text>
+                </Pressable>
+              )}
             </View>
           </DetailCard>
 
-          <StoreReviewsCard
-            merchantId={deal.store.merchantId}
-            reviewCount={deal.store.reviewCount}
-            storeName={deal.store.name}
-          />
+          {isDemo ? null : (
+            <StoreReviewsCard
+              merchantId={deal.store.merchantId}
+              reviewCount={deal.store.reviewCount}
+              storeName={deal.store.name}
+            />
+          )}
         </View>
       </ScrollView>
 
@@ -280,20 +300,23 @@ function DealDetail({ deal }: { deal: Deal }) {
         </View>
       ) : null}
 
-      <ReserveBar
-        disabled={!selectedSlot}
-        onReserve={reservation.reserve}
-        onViewOrder={() =>
-          reservation.order
-            ? router.navigate({
-                pathname: '/order/[id]',
-                params: { id: reservation.order.orderId },
-              })
-            : router.navigate('/orders')
-        }
-        status={reservation.status}
-        total={total}
-      />
+      {/* Deal minh họa không đặt được: không có thanh đặt giữ để khỏi bấm rồi gặp lỗi. */}
+      {isDemo ? null : (
+        <ReserveBar
+          disabled={!selectedSlot}
+          onReserve={reservation.reserve}
+          onViewOrder={() =>
+            reservation.order
+              ? router.navigate({
+                  pathname: '/order/[id]',
+                  params: { id: reservation.order.orderId },
+                })
+              : router.navigate('/orders')
+          }
+          status={reservation.status}
+          total={total}
+        />
+      )}
     </View>
   );
 }
@@ -372,6 +395,7 @@ const styles = StyleSheet.create({
   quantityHint: { fontSize: FontSize.footnote, lineHeight: 16 },
   screen: { flex: 1 },
   content: { paddingBottom: 96 },
+  contentWithoutBar: { paddingBottom: Spacing.xl },
   cards: {
     width: '100%',
     maxWidth: MaxContentWidth,

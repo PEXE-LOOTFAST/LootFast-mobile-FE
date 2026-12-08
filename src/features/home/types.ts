@@ -31,6 +31,14 @@ export type Deal = {
   pickupWindowIso: { start: string; end: string };
   distanceKm: number;
   remaining: number;
+  /**
+   * Deal minh họa backend tự sinh khi khu vực chưa có quán thật: quán không có thật,
+   * không đặt, không yêu thích và không mở trang quán được. Tuỳ chọn để bản xem trước
+   * của người bán khỏi phải khai báo; dữ liệu từ API luôn có (thiếu thì là false).
+   */
+  demo?: boolean;
+  /** Câu thông báo backend gửi kèm deal minh họa; null với deal thật. */
+  demoNotice?: string | null;
 };
 
 /** Mức giảm giá tối thiểu (%) của bộ lọc nâng cao; 0 là không lọc. */

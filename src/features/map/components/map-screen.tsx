@@ -12,6 +12,7 @@ import { DEFAULT_DEAL_LOCATION, getDeals } from '@/features/home/api/deals';
 import { getStore } from '@/features/home/api/stores';
 import { BuyerHeader } from '@/features/home/components/buyer-header';
 import { LocationPrompt } from '@/features/home/components/location-prompt';
+import { isDemoDeal } from '@/features/home/components/demo-deal';
 import { HomeIcons } from '@/features/home/constants/icons';
 import { DealMap } from '@/features/map/components/deal-map';
 import type { DealPinData } from '@/features/map/components/deal-map.types';
@@ -43,8 +44,15 @@ export function MapScreen() {
   });
 
   // Feed deal không kèm toạ độ quán nên phải đọc hồ sơ từng quán để ghim đúng chỗ.
+  // Quán của deal minh họa không có hồ sơ (API trả lỗi) nên bỏ qua, deal đó không có ghim.
   const merchantIds = useMemo(
-    () => [...new Set((dealsQuery.data ?? []).map((deal) => deal.store.merchantId))],
+    () => [
+      ...new Set(
+        (dealsQuery.data ?? [])
+          .filter((deal) => !isDemoDeal(deal))
+          .map((deal) => deal.store.merchantId),
+      ),
+    ],
     [dealsQuery.data],
   );
   const storeQueries = useQueries({
@@ -77,7 +85,10 @@ export function MapScreen() {
   const storesFailed = storeQueries.some((query) => query.isError);
   const isLoading = dealsQuery.isPending || storesLoading;
   const hasNoDeals = dealsQuery.isSuccess && dealsQuery.data.length === 0;
-  const hasNoPins = dealsQuery.isSuccess && !hasNoDeals && !storesLoading && pins.length === 0;
+  const hasOnlyDemoDeals =
+    dealsQuery.isSuccess && !hasNoDeals && dealsQuery.data.every((deal) => isDemoDeal(deal));
+  const hasNoPins =
+    dealsQuery.isSuccess && !hasNoDeals && !hasOnlyDemoDeals && !storesLoading && pins.length === 0;
 
   const handleRecenter = () => {
     if (userLocation.isReady) setRecenterKey((key) => key + 1);
@@ -153,6 +164,13 @@ export function MapScreen() {
                 <EmptyCard
                   description="Thử di chuyển đến khu vực khác hoặc quay lại sau."
                   title="Chưa có deal quanh đây"
+                />
+              ) : null}
+
+              {hasOnlyDemoDeals ? (
+                <EmptyCard
+                  description="Khu vực này mới có deal minh họa (quán không có thật) nên không có ghim trên bản đồ. Xem chúng ở Trang chủ."
+                  title="Chưa có quán thật quanh đây"
                 />
               ) : null}
 
