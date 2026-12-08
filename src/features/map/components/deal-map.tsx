@@ -75,7 +75,7 @@ export function DealMap({
         id: deal.id,
         lat: latitude,
         lng: longitude,
-        label: `${Math.round(deal.price / 1000)}k`,
+        label: `${deal.demo ? 'DEMO · ' : ''}${Math.round(deal.price / 1000)}k`,
       })),
       selectedId: selectedDealId,
       center: [center.longitude, center.latitude],

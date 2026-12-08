@@ -5,6 +5,7 @@ import { Radius, StaticColors } from '@/constants/theme';
 import { Badge } from '@/components/ui/badge';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { DealImage } from '@/features/home/components/deal-image';
+import { DemoBadge, isDemoDeal } from '@/features/home/components/demo-deal';
 import { HomeIcons } from '@/features/home/constants/icons';
 import type { Deal } from '@/features/home/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,7 +17,8 @@ type DealDetailHeroProps = {
   deal: Deal;
   isFavorite: boolean;
   onBack: () => void;
-  onToggleFavorite: () => void;
+  /** Bỏ trống để ẩn nút trái tim (deal minh họa không lưu được). */
+  onToggleFavorite?: () => void;
   onShare: () => void;
 };
 
@@ -45,17 +47,22 @@ export function DealDetailHero({
         <View style={styles.actionGroup}>
           {/* Material Symbols trên Android/web không có bản tô đặc, nên trạng thái "đã thích"
               thể hiện bằng nền đỏ thay vì đổi sang icon trái tim đặc. */}
-          <HeroButton
-            accessibilityLabel={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
-            activeColor={isFavorite ? theme.danger : undefined}
-            icon={HomeIcons.heart}
-            onPress={onToggleFavorite}
-          />
+          {onToggleFavorite ? (
+            <HeroButton
+              accessibilityLabel={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
+              activeColor={isFavorite ? theme.danger : undefined}
+              icon={HomeIcons.heart}
+              onPress={onToggleFavorite}
+            />
+          ) : null}
           <HeroButton accessibilityLabel="Chia sẻ deal" icon={HomeIcons.share} onPress={onShare} />
         </View>
       </View>
 
-      {discount ? <Badge label={discount} size="lg" style={styles.discount} tone="danger" /> : null}
+      <View style={styles.badges}>
+        {isDemoDeal(deal) ? <DemoBadge size="lg" /> : null}
+        {discount ? <Badge label={discount} size="lg" tone="danger" /> : null}
+      </View>
     </View>
   );
 }
@@ -104,5 +111,5 @@ const styles = StyleSheet.create({
     backgroundColor: StaticColors.imageScrim,
   },
   pressed: { opacity: 0.8 },
-  discount: { position: 'absolute', left: 16, bottom: 14 },
+  badges: { position: 'absolute', left: 16, bottom: 14, flexDirection: 'row', gap: 6 },
 });

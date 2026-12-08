@@ -15,6 +15,8 @@ const SIGNIN_MESSAGES: Record<string, string> = {
   ACCOUNT_LOCKED: ACCOUNT_LOCKED_MESSAGE,
   ACCOUNT_DISABLED: ACCOUNT_LOCKED_MESSAGE,
   USER_LOCKED: ACCOUNT_LOCKED_MESSAGE,
+  TEMPORARY_PASSWORD_EXPIRED:
+    'Mật khẩu tạm đã quá 72 giờ. Nhờ quản trị viên gửi lại mật khẩu tạm mới.',
 };
 
 const SIGNUP_MESSAGES: Record<string, string> = {
@@ -40,6 +42,8 @@ const SOCIAL_MESSAGES: Record<string, string> = {
     'Email này đã có tài khoản đăng ký bằng mật khẩu. Hãy đăng nhập thường.',
   CONSENT_REQUIRED: 'Cần đồng ý điều khoản sử dụng và chính sách bảo mật.',
   ACCOUNT_NOT_VERIFIED: 'Tài khoản chưa xác thực email.',
+  SOCIAL_LOGIN_NOT_ALLOWED:
+    'Tài khoản quản trị và nhân viên chỉ đăng nhập bằng email và mật khẩu, không dùng Google.',
 };
 
 const OTP_MESSAGES: Record<string, string> = {
@@ -78,6 +82,23 @@ export function toSocialErrorMessage(error: unknown): string {
 
 export function toOtpErrorMessage(error: unknown): string {
   return toMessage(error, OTP_MESSAGES, 'Xác thực không thành công. Vui lòng thử lại.');
+}
+
+const PASSWORD_CHANGE_MESSAGES: Record<string, string> = {
+  CURRENT_PASSWORD_INCORRECT: 'Mật khẩu hiện tại chưa đúng. Kiểm tra lại mật khẩu tạm trong email.',
+  PASSWORD_UNCHANGED: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+  PASSWORD_MISMATCH: 'Hai lần nhập mật khẩu mới chưa khớp nhau.',
+  PASSWORD_NOT_SET: 'Tài khoản này đăng nhập bằng Google nên chưa có mật khẩu để đổi.',
+  VALIDATION_FAILED: 'Mật khẩu mới phải từ 8 đến 72 ký tự.',
+  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+};
+
+export function toPasswordChangeErrorMessage(error: unknown): string {
+  return toMessage(
+    error,
+    PASSWORD_CHANGE_MESSAGES,
+    'Đổi mật khẩu không thành công. Vui lòng thử lại.',
+  );
 }
 
 export function toPasswordResetErrorMessage(error: unknown): string {

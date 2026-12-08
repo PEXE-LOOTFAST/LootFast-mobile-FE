@@ -24,6 +24,9 @@ export type DealFeedItemResponse = {
     city: string | null;
     verified: boolean;
   };
+  /** Backend cũ chưa có hai trường này: thiếu thì coi là deal thật. */
+  demo?: boolean;
+  demoNotice?: string | null;
 };
 
 export type DealDetailResponse = DealFeedItemResponse & {
@@ -110,6 +113,8 @@ export function toDeal(response: DealFeedItemResponse | DealDetailResponse): Dea
     pickupWindowIso: { start: response.pickupStart, end: response.pickupEnd },
     distanceKm: response.distanceKm,
     remaining: response.remainingQuantity,
+    demo: response.demo === true,
+    demoNotice: response.demo === true ? (response.demoNotice ?? null) : null,
   };
 }
 

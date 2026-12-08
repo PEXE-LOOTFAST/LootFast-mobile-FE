@@ -18,6 +18,8 @@ export type SigninResponse = {
   email: string;
   role: AuthRole;
   roles: AuthRole[];
+  /** true: chỉ được gọi API đổi mật khẩu cho tới khi đổi xong (mật khẩu tạm của nhân viên). */
+  passwordChangeRequired?: boolean;
 };
 
 export function signinRequest(payload: SigninPayload) {
@@ -31,5 +33,6 @@ export function toAuthUser(response: SigninResponse): AuthUser {
     email: response.email,
     role: response.role,
     roles: response.roles,
+    passwordChangeRequired: response.passwordChangeRequired === true,
   };
 }

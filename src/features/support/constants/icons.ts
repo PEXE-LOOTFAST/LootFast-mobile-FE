@@ -10,4 +10,5 @@ export const SupportIcons = {
     web: 'person_remove',
   },
   privacy: { ios: 'lock.shield', android: 'shield_lock', web: 'shield_lock' },
+  terms: { ios: 'doc.text', android: 'description', web: 'description' },
 } satisfies IconMap;

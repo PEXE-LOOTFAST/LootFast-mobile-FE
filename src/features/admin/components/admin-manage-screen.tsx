@@ -19,11 +19,14 @@ import {
   type AdminUserDto,
 } from '@/features/admin/api/admin-users';
 import { AccountDetailDialog } from '@/features/admin/components/account-detail-dialog';
+import { DeletionQueueCard } from '@/features/admin/components/account-deletions-screen';
 import { AdminHeader } from '@/features/admin/components/admin-header';
 import { AdminSearchBar } from '@/features/admin/components/admin-search-bar';
 import { ManagedAccountRow } from '@/features/admin/components/managed-account-row';
 import { RejectApplicationDialog } from '@/features/admin/components/reject-application-dialog';
+import { StaffEntryCard } from '@/features/admin/components/staff-list-screen';
 import type { ManagedAccount } from '@/features/admin/types';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useTheme } from '@/hooks/use-theme';
 import { toDisplayPhone, toSearchKeyword } from '@/lib/phone';
 
@@ -46,6 +49,7 @@ function toAccount(user: AdminUserDto): ManagedAccount {
 /** Quản lý tài khoản: tìm kiếm, khoá / mở khoá (bắt buộc kèm lý do) qua /admin/users. */
 export function AdminManageScreen() {
   const theme = useTheme();
+  const { can } = usePermissions();
   const [today] = useState(() => new Date());
   const [search, setSearch] = useState('');
   const [keyword, setKeyword] = useState('');
@@ -96,6 +100,9 @@ export function AdminManageScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
+          {can('STAFF_MANAGE') ? <StaffEntryCard /> : null}
+          {can('ACCOUNT_DELETION_MANAGE') ? <DeletionQueueCard /> : null}
+
           <AdminSearchBar
             onChange={setSearch}
             placeholder="Tìm theo tên, email hoặc số điện thoại"

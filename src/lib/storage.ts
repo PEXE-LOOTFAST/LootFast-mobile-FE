@@ -42,7 +42,7 @@ export const tokenStorage = {
       setItem(REFRESH_TOKEN_KEY, refreshToken),
     ]);
   },
-  // Phiên admin: lưu riêng khỏi token vì chỉ phiên qua cổng quản trị mới được bật `isAdmin`.
+  // Phiên admin: lưu riêng khỏi token vì chỉ phiên qua cổng quản trị mới được bật `isBackOffice`.
   setAdminGate: (isAdmin: boolean) =>
     isAdmin ? setItem(ADMIN_GATE_KEY, '1') : removeItem(ADMIN_GATE_KEY),
   isAdminGate: async () => (await getItem(ADMIN_GATE_KEY)) === '1',

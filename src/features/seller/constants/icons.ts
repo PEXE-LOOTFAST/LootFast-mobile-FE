@@ -28,6 +28,11 @@ export const SellerIcons = {
   support: { ios: 'headphones', android: 'headset_mic', web: 'headset_mic' },
   person: { ios: 'person', android: 'person', web: 'person' },
   lock: { ios: 'lock', android: 'lock', web: 'lock' },
+  deleteAccount: {
+    ios: 'person.crop.circle.badge.xmark',
+    android: 'person_remove',
+    web: 'person_remove',
+  },
   language: { ios: 'character.bubble', android: 'translate', web: 'translate' },
   bell: { ios: 'bell', android: 'notifications', web: 'notifications' },
   logout: {

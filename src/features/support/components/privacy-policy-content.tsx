@@ -1,14 +1,44 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { MenuSection, type MenuItem } from '@/components/ui/menu-section';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { SupportIcons } from '@/features/support/constants/icons';
 import {
   PRIVACY_POLICY_INTRO,
   PRIVACY_POLICY_SECTIONS,
   PRIVACY_POLICY_UPDATED_AT,
 } from '@/features/support/constants/privacy-policy';
+import { LEGAL_URLS, openLegalPage } from '@/features/support/open-legal-page';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Toàn văn chính sách quyền riêng tư, dùng chung cho màn riêng và hộp xem ở form đăng ký. */
+const LEGAL_LINKS: MenuItem[] = [
+  {
+    key: 'privacy',
+    icon: SupportIcons.privacy,
+    title: 'Chính sách quyền riêng tư (bản đầy đủ)',
+    subtitle: 'lootfast.id.vn/privacy',
+    onPress: () => void openLegalPage(LEGAL_URLS.privacy),
+  },
+  {
+    key: 'terms',
+    icon: SupportIcons.terms,
+    title: 'Điều khoản sử dụng',
+    subtitle: 'lootfast.id.vn/terms',
+    onPress: () => void openLegalPage(LEGAL_URLS.terms),
+  },
+  {
+    key: 'delete-account',
+    icon: SupportIcons.deleteAccount,
+    title: 'Xóa tài khoản trên web',
+    subtitle: 'lootfast.id.vn/delete-account',
+    onPress: () => void openLegalPage(LEGAL_URLS.deleteAccount),
+  },
+];
+
+/**
+ * Tóm tắt chính sách quyền riêng tư kèm liên kết tới bản đầy đủ trên web, dùng chung cho màn riêng
+ * và hộp xem ở form đăng ký.
+ */
 export function PrivacyPolicyContent() {
   const theme = useTheme();
 
@@ -43,6 +73,8 @@ export function PrivacyPolicyContent() {
           ) : null}
         </View>
       ))}
+
+      <MenuSection items={LEGAL_LINKS} title="BẢN ĐẦY ĐỦ TRÊN WEB" />
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 
 import { Icon } from '@/components/ui/icon';
 import { InlineAlert } from '@/components/ui/inline-alert';
+import { PURCHASES_ENABLED } from '@/constants/feature-flags';
 import { FontSize, FontWeight, MaxContentWidth, Radius, Shadow, Spacing } from '@/constants/theme';
 import { MenuSection, type MenuItem } from '@/components/ui/menu-section';
 import { MerchantRegistrationRequired } from '@/features/seller/components/merchant-registration-required';
@@ -32,25 +33,25 @@ export function SellerShopScreen() {
           : 'Chưa hoàn tất — bấm để cập nhật',
       onPress: () => router.navigate('/seller/shop-info'),
     },
-    {
-      key: 'plan',
-      icon: SellerIcons.crown,
-      title: 'Gói Người bán Cao cấp',
-      onPress: () =>
-        router.navigate({ pathname: '/seller/plan', params: { from: '/seller/shop' } }),
-    },
+    // Mục gói chỉ hiện khi app được bán gói (Play Billing); xem PURCHASES_ENABLED.
+    ...(PURCHASES_ENABLED
+      ? [
+          {
+            key: 'plan',
+            icon: SellerIcons.crown,
+            title: 'Gói Người bán Cao cấp',
+            onPress: () =>
+              router.navigate({ pathname: '/seller/plan', params: { from: '/seller/shop' } }),
+          },
+        ]
+      : []),
     {
       key: 'reports',
       icon: SellerIcons.report,
       title: 'Báo cáo',
       onPress: () => router.navigate('/seller/reports'),
     },
-    {
-      key: 'growth',
-      icon: SellerIcons.megaphone,
-      title: 'Chương trình tăng trưởng',
-      onPress: () => router.navigate('/seller/growth'),
-    },
+    // "Chương trình tăng trưởng" tạm ẩn: backend chưa có API chiến dịch, màn chỉ có trạng thái rỗng.
     {
       key: 'settings',
       icon: SellerIcons.settings,

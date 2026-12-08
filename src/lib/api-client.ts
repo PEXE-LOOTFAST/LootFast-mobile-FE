@@ -35,6 +35,24 @@ export function registerSessionExpiredHandler(handler: () => void) {
 }
 
 /**
+ * Tài khoản đang dùng mật khẩu tạm: backend trả 403 PASSWORD_CHANGE_REQUIRED cho mọi API trừ đổi
+ * mật khẩu. `auth-session` đăng ký hàm này để đưa người dùng sang màn đổi mật khẩu dù lỗi đến từ
+ * màn nào (kể cả lúc khôi phục phiên khi mở app).
+ */
+let onPasswordChangeRequired: (() => void) | null = null;
+
+export function registerPasswordChangeRequiredHandler(handler: () => void) {
+  onPasswordChangeRequired = handler;
+}
+
+function throwApiError(payload: ApiResponse<unknown>, status: number): never {
+  const code = payload.error?.code ?? 'UNKNOWN_ERROR';
+  if (code === 'PASSWORD_CHANGE_REQUIRED') onPasswordChangeRequired?.();
+
+  throw new ApiException(code, payload.error?.message ?? 'Đã có lỗi xảy ra', status);
+}
+
+/**
  * Chỉ cho một lượt làm mới token chạy tại một thời điểm. Màn hình thường bắn nhiều request
  * song song, hết hạn thì tất cả cùng nhận 401 — nếu mỗi cái tự gọi `/auth/refresh` thì refresh
  * token sẽ bị xoay vòng nhiều lần và các lượt sau nhận token đã bị thu hồi.
@@ -192,13 +210,7 @@ export async function apiUpload<T>(path: string, options: UploadOptions): Promis
     throw new ApiException('INVALID_RESPONSE', 'Response was not valid JSON', response.status);
   }
 
-  if (!payload.success) {
-    throw new ApiException(
-      payload.error?.code ?? 'UNKNOWN_ERROR',
-      payload.error?.message ?? 'Đã có lỗi xảy ra',
-      response.status,
-    );
-  }
+  if (!payload.success) throwApiError(payload, response.status);
 
   return payload.data as T;
 }
@@ -234,13 +246,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   // Backend luôn bọc response trong ApiResponse, kể cả khi lỗi. Ném theo error.code
   // (enum ổn định) để tầng UI map sang tiếng Việt, không hiển thị thẳng error.message.
-  if (!payload.success) {
-    throw new ApiException(
-      payload.error?.code ?? 'UNKNOWN_ERROR',
-      payload.error?.message ?? 'Đã có lỗi xảy ra',
-      response.status,
-    );
-  }
+  if (!payload.success) throwApiError(payload, response.status);
 
   return payload.data as T;
 }

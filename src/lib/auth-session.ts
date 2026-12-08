@@ -1,10 +1,16 @@
-import { apiRequest, refreshSession, registerSessionExpiredHandler } from '@/lib/api-client';
+import {
+  apiRequest,
+  refreshSession,
+  registerPasswordChangeRequiredHandler,
+  registerSessionExpiredHandler,
+} from '@/lib/api-client';
+import { isBackOfficeRole } from '@/lib/permissions';
 import { queryClient } from '@/lib/query-client';
 import { tokenStorage } from '@/lib/storage';
 
 export type SessionStatus = 'guest' | 'authenticated';
 
-export type AuthRole = 'BUYER' | 'MERCHANT' | 'ADMIN';
+export type AuthRole = 'BUYER' | 'MERCHANT' | 'ADMIN' | 'STAFF';
 
 export type AuthUser = {
   firstName: string;
@@ -12,12 +18,20 @@ export type AuthUser = {
   email: string;
   role: AuthRole;
   roles: AuthRole[];
+  /**
+   * Đang dùng mật khẩu tạm (nhân viên mới tạo hoặc vừa được gửi lại mật khẩu): chỉ được đổi mật
+   * khẩu, mọi API khác trả 403 PASSWORD_CHANGE_REQUIRED cho tới khi đổi xong.
+   */
+  passwordChangeRequired?: boolean;
 };
 
 export type SessionState = {
   status: SessionStatus;
-  /** Phiên đăng nhập qua cổng quản trị — chỉ khi này mới được vào khu vực /admin. */
-  isAdmin: boolean;
+  /**
+   * Phiên của tài khoản nội bộ (ADMIN hoặc STAFF) đăng nhập qua cổng quản trị — chỉ khi này mới
+   * được vào khu vực /admin. Tab nào hiện trong khu đó thì tùy quyền (xem lib/permissions).
+   */
+  isBackOffice: boolean;
   isAuthPromptOpen: boolean;
   /** Thông tin tài khoản backend trả về lúc đăng nhập. */
   user: AuthUser | null;
@@ -30,7 +44,7 @@ export type SessionState = {
 
 let state: SessionState = {
   status: 'guest',
-  isAdmin: false,
+  isBackOffice: false,
   isAuthPromptOpen: false,
   user: null,
   isRestoring: true,
@@ -73,6 +87,7 @@ function readRememberedUser(json: string | null): AuthUser | null {
       email: user.email,
       role: user.role,
       roles: user.roles,
+      passwordChangeRequired: user.passwordChangeRequired === true,
     };
   } catch {
     return null;
@@ -119,8 +134,8 @@ export async function authenticate(
 }
 
 /**
- * Đăng nhập thật qua cổng quản trị. Tách khỏi `authenticate` vì chỉ đường này mới được bật
- * `isAdmin` — người dùng đăng nhập ở cổng người mua dù có role ADMIN cũng không vào khu /admin.
+ * Đăng nhập thật của tài khoản nội bộ (ADMIN hoặc STAFF). Tách khỏi `authenticate` vì chỉ đường
+ * này mới được bật `isBackOffice` — tài khoản thường không bao giờ đứng trong khu /admin.
  * Quyền thật vẫn do backend kiểm tra ở từng endpoint /admin/*.
  */
 export async function authenticateAsAdmin(
@@ -138,7 +153,7 @@ export async function authenticateAsAdmin(
   pendingAction = null;
   setState({
     status: 'authenticated',
-    isAdmin: true,
+    isBackOffice: true,
     isAuthPromptOpen: false,
     user,
     isRestoring: false,
@@ -150,7 +165,7 @@ export function signOut() {
   sessionEpoch++;
   setState({
     status: 'guest',
-    isAdmin: false,
+    isBackOffice: false,
     isAuthPromptOpen: false,
     user: null,
     isRestoring: false,
@@ -186,12 +201,25 @@ registerSessionExpiredHandler(() => {
   sessionEpoch++;
   setState({
     status: 'guest',
-    isAdmin: false,
+    isBackOffice: false,
     isAuthPromptOpen: false,
     user: null,
     isRestoring: false,
   });
   queryClient.clear();
+});
+
+/**
+ * Backend chặn mọi API vì tài khoản còn dùng mật khẩu tạm (vd. phiên khôi phục lúc mở app, hay
+ * admin vừa gửi lại mật khẩu tạm). Ghi cờ vào phiên để app chuyển sang màn đổi mật khẩu.
+ */
+registerPasswordChangeRequiredHandler(() => {
+  const { user } = state;
+  if (state.status !== 'authenticated' || !user || user.passwordChangeRequired) return;
+
+  const next = { ...user, passwordChangeRequired: true };
+  rememberUser(next);
+  setState({ user: next });
 });
 
 /**
@@ -230,8 +258,8 @@ export async function syncSessionRoles(): Promise<boolean> {
  * nhật tên và quyền. Refresh token đã bị thu hồi thì request đầu tiên nhận 401 và `api-client`
  * đóng phiên như bình thường. Lỗi mạng thì giữ nguyên, lần mở sau sẽ thử lại.
  *
- * Phiên admin được khôi phục khi có cờ cổng quản trị đã lưu VÀ tài khoản vẫn còn role ADMIN —
- * quyền thật vẫn do backend kiểm tra ở /admin/*.
+ * Phiên quản trị được khôi phục khi có cờ cổng quản trị đã lưu VÀ tài khoản vẫn còn role ADMIN
+ * hoặc STAFF — quyền thật vẫn do backend kiểm tra ở /admin/*.
  */
 export async function restoreSession(): Promise<void> {
   if (state.status === 'authenticated') {
@@ -249,7 +277,7 @@ export async function restoreSession(): Promise<void> {
     if (remembered && isCurrent()) {
       setState({
         status: 'authenticated',
-        isAdmin: isAdminGate && remembered.roles.includes('ADMIN'),
+        isBackOffice: isAdminGate && isBackOfficeRole(remembered.roles),
         user: remembered,
         isRestoring: false,
       });
@@ -262,16 +290,22 @@ export async function restoreSession(): Promise<void> {
     // Người dùng có thể đã tự đăng nhập hoặc đăng xuất trong lúc chờ; không ghi đè phiên đó.
     if (!isCurrent()) return;
 
+    // /users/me trả được nghĩa là backend không còn bắt đổi mật khẩu.
     const user: AuthUser = {
       firstName: me.firstName,
       lastName: me.lastName,
       email: me.email,
       role: me.role,
       roles: me.roles,
+      passwordChangeRequired: false,
     };
     rememberUser(user);
-    // Admin có thể đã bị gỡ quyền trong lúc tắt app.
-    setState({ status: 'authenticated', isAdmin: isAdminGate && me.roles.includes('ADMIN'), user });
+    // Tài khoản có thể đã bị gỡ quyền quản trị trong lúc tắt app.
+    setState({
+      status: 'authenticated',
+      isBackOffice: isAdminGate && isBackOfficeRole(me.roles),
+      user,
+    });
   } catch {
     // Giữ nguyên trạng thái hiện có (khách, hoặc tài khoản đã nhớ).
   } finally {
