@@ -9,10 +9,12 @@ import { Card } from '@/components/ui/card';
 import { ErrorState } from '@/components/ui/error-state';
 import { InlineAlert } from '@/components/ui/inline-alert';
 import { TabHeader } from '@/components/ui/tab-header';
+import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { toStaffErrorMessage } from '@/features/admin/api/admin-error-messages';
 import {
   DEACTIVATE_REASON_MAX,
+  invitationEmailError,
   STAFF_STATUS_LABEL,
   useDeactivateStaff,
   useResendTemporaryPassword,
@@ -38,24 +40,45 @@ export function StaffDetailScreen() {
   const deactivate = useDeactivateStaff();
   const [isDeactivating, setIsDeactivating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // null: chưa sửa, ô hiện email đã lưu. Tài khoản cũ chưa có email nhận thư thì ô để trống.
+  const [recipientDraft, setRecipientDraft] = useState<string | null>(null);
+  const [recipientError, setRecipientError] = useState<string | undefined>();
   const staff = detail.data;
   const busy = resend.isPending || deactivate.isPending;
+  const recipient = recipientDraft ?? staff?.invitationEmail ?? '';
 
   const confirmResend = () => {
     if (!staff) return;
+    const error = invitationEmailError(recipient);
+    setRecipientError(error);
+    if (error) return;
+
+    const invitationEmail = recipient.trim().toLowerCase();
     confirmAction({
       title: 'Gửi lại mật khẩu tạm?',
-      message: `Mật khẩu tạm cũ hết hiệu lực, ${staff.email} nhận mật khẩu mới (hạn 72 giờ).`,
+      message: `Mật khẩu tạm cũ hết hiệu lực, mật khẩu mới (hạn 72 giờ) được gửi tới ${invitationEmail}.`,
       confirmLabel: 'Gửi lại',
       onConfirm: () => {
         setActionError(null);
-        resend.mutate(staff.staffId, {
-          onSuccess: (result) =>
-            result.invitationEmailSent === false
-              ? setActionError('Chưa gửi được email. Thử lại sau ít phút.')
-              : showToast(`Đã gửi mật khẩu tạm mới tới ${result.email}`, { tone: 'success' }),
-          onError: (error) => setActionError(toStaffErrorMessage(error)),
-        });
+        resend.mutate(
+          { id: staff.staffId, invitationEmail },
+          {
+            onSuccess: (result) => {
+              setRecipientDraft(null);
+              if (result.invitationEmailSent === false) {
+                setActionError('Chưa gửi được email. Thử lại sau ít phút.');
+              } else {
+                showToast(
+                  `Đã gửi mật khẩu tạm mới tới ${result.invitationEmail ?? invitationEmail}`,
+                  {
+                    tone: 'success',
+                  },
+                );
+              }
+            },
+            onError: (error) => setActionError(toStaffErrorMessage(error)),
+          },
+        );
       },
     });
   };
@@ -111,7 +134,11 @@ export function StaffDetailScreen() {
           <AppText variant="subtitle" weight="heavy">
             {staffName(staff)}
           </AppText>
-          <InfoLine label="Email" value={staff.email} />
+          <InfoLine label="Email đăng nhập" value={staff.email} />
+          <InfoLine
+            label="Email nhận thư"
+            value={staff.invitationEmail ?? 'Chưa có (gửi về email đăng nhập)'}
+          />
           <InfoLine
             label="Tài khoản cá nhân"
             value={staff.linkedAccount?.email ?? 'Không liên kết'}
@@ -130,14 +157,30 @@ export function StaffDetailScreen() {
         {!isDeactivated ? (
           <View style={styles.actions}>
             {pending ? (
-              <BrandButton
-                disabled={busy}
-                loading={resend.isPending}
-                onPress={confirmResend}
-                variant="outline"
-              >
-                Gửi lại mật khẩu tạm
-              </BrandButton>
+              <Card gap="sm">
+                <TextField
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  error={recipientError}
+                  keyboardType="email-address"
+                  label="Email nhận mật khẩu tạm"
+                  onChangeText={(value) => {
+                    setRecipientDraft(value);
+                    setRecipientError(undefined);
+                  }}
+                  placeholder="Email cá nhân, vd. ten@gmail.com"
+                  size="compact"
+                  value={recipient}
+                />
+                <BrandButton
+                  disabled={busy}
+                  loading={resend.isPending}
+                  onPress={confirmResend}
+                  variant="outline"
+                >
+                  Gửi lại mật khẩu tạm
+                </BrandButton>
+              </Card>
             ) : null}
             <BrandButton disabled={busy} onPress={() => setIsDeactivating(true)} variant="danger">
               Vô hiệu hóa
