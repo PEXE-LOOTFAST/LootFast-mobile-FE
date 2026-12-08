@@ -11,16 +11,32 @@ import { TabHeader } from '@/components/ui/tab-header';
 import { TextField } from '@/components/ui/text-field';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { toStaffErrorMessage } from '@/features/admin/api/admin-error-messages';
-import { STAFF_EMAIL_DOMAIN, useCreateStaff } from '@/features/admin/api/staff';
+import {
+  invitationEmailError,
+  STAFF_EMAIL_DOMAIN,
+  useCreateStaff,
+} from '@/features/admin/api/staff';
 import { useTheme } from '@/hooks/use-theme';
 import { showToast } from '@/lib/toast';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Form = { email: string; lastName: string; firstName: string; linkedAccountEmail: string };
+type Form = {
+  email: string;
+  invitationEmail: string;
+  lastName: string;
+  firstName: string;
+  linkedAccountEmail: string;
+};
 type Errors = Partial<Record<keyof Form, string>>;
 
-const EMPTY: Form = { email: '', lastName: '', firstName: '', linkedAccountEmail: '' };
+const EMPTY: Form = {
+  email: '',
+  invitationEmail: '',
+  lastName: '',
+  firstName: '',
+  linkedAccountEmail: '',
+};
 
 function validate(form: Form): Errors {
   const errors: Errors = {};
@@ -29,6 +45,8 @@ function validate(form: Form): Errors {
   else if (!email.endsWith(`@${STAFF_EMAIL_DOMAIN}`)) {
     errors.email = `Email nhân viên phải có dạng ten@${STAFF_EMAIL_DOMAIN}.`;
   }
+  const invitationError = invitationEmailError(form.invitationEmail);
+  if (invitationError) errors.invitationEmail = invitationError;
   if (!form.lastName.trim()) errors.lastName = 'Nhập họ.';
   if (!form.firstName.trim()) errors.firstName = 'Nhập tên.';
   const linked = form.linkedAccountEmail.trim();
@@ -37,7 +55,10 @@ function validate(form: Form): Errors {
   return errors;
 }
 
-/** Tạo nhân viên: backend gửi mật khẩu tạm vào email, admin không bao giờ thấy mật khẩu. */
+/**
+ * Tạo nhân viên: backend gửi mật khẩu tạm tới email cá nhân của nhân viên, admin không bao giờ
+ * thấy mật khẩu. Nhân viên đăng nhập bằng email công việc @lootfast.id.vn.
+ */
 export function StaffNewScreen() {
   const theme = useTheme();
   const create = useCreateStaff();
@@ -60,6 +81,7 @@ export function StaffNewScreen() {
     create.mutate(
       {
         email: form.email.trim().toLowerCase(),
+        invitationEmail: form.invitationEmail.trim().toLowerCase(),
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         ...(linked ? { linkedAccountEmail: linked } : {}),
@@ -69,7 +91,7 @@ export function StaffNewScreen() {
           showToast(
             staff.invitationEmailSent === false
               ? 'Đã tạo nhân viên nhưng chưa gửi được email. Bấm "Gửi lại mật khẩu tạm".'
-              : `Đã tạo nhân viên và gửi mật khẩu tạm tới ${staff.email}`,
+              : `Đã tạo nhân viên và gửi mật khẩu tạm tới ${staff.invitationEmail ?? staff.email}`,
             { tone: staff.invitationEmailSent === false ? 'error' : 'success' },
           );
           router.replace({ pathname: '/admin/staff/[id]', params: { id: staff.staffId } });
@@ -95,19 +117,31 @@ export function StaffNewScreen() {
         <View style={styles.body}>
           <Card gap="md">
             <AppText tone="textSecondary" variant="bodySm">
-              Mật khẩu tạm được gửi thẳng vào email nhân viên và hết hạn sau 72 giờ. Lần đăng nhập
-              đầu, nhân viên phải đổi sang mật khẩu của mình.
+              Nhân viên đăng nhập bằng email công việc. Mật khẩu tạm được gửi tới email cá nhân của
+              nhân viên và hết hạn sau 72 giờ. Lần đăng nhập đầu, nhân viên phải đổi sang mật khẩu
+              của mình.
             </AppText>
             <TextField
               autoCapitalize="none"
               autoComplete="off"
               error={errors.email}
               keyboardType="email-address"
-              label="Email công việc"
+              label="Email công việc (để đăng nhập)"
               onChangeText={update('email')}
               placeholder={`ten@${STAFF_EMAIL_DOMAIN}`}
               size="compact"
               value={form.email}
+            />
+            <TextField
+              autoCapitalize="none"
+              autoComplete="off"
+              error={errors.invitationEmail}
+              keyboardType="email-address"
+              label="Email nhận mật khẩu tạm"
+              onChangeText={update('invitationEmail')}
+              placeholder="Email cá nhân, vd. ten@gmail.com"
+              size="compact"
+              value={form.invitationEmail}
             />
             <TextField
               error={errors.lastName}
